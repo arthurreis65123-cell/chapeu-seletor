@@ -1,0 +1,337 @@
+/* ============================================================
+   Chapéu Seletor — Cerimônia da Varinha (estilos)
+   ============================================================ */
+
+/* ============ TELA DA CERIMÔNIA ============ */
+#screen-wand { text-align: left; }
+
+.wand-head { text-align: center; margin-bottom: 26px; }
+
+.wand-shop {
+  width: 58px;
+  margin: 0 auto 14px;
+  color: var(--gold);
+  opacity: .85;
+}
+.wand-shop svg { width: 100%; height: auto; display: block; }
+
+/* ---- caixa do diálogo ---- */
+.dialog {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 20px 22px;
+  min-height: 96px;
+  margin-bottom: 18px;
+}
+
+.dialog__who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.dialog__avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font-size: .85rem;
+  color: var(--gold);
+  flex: 0 0 auto;
+}
+.dialog__name {
+  font-family: "Cinzel", serif;
+  font-size: .7rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.dialog__texto {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 0;
+  color: #fff8e6;
+  min-height: 3.2em;
+}
+.dialog__texto--fade { animation: fade .4s ease both; }
+
+.dialog__nota {
+  margin: 12px 0 0;
+  font-size: .87rem;
+  font-style: italic;
+  color: var(--ink-dim);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.dialog__cont {
+  text-align: right;
+  font-family: "Cinzel", serif;
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: .75;
+  margin: 14px 0 0;
+  animation: pisca 1.6s ease-in-out infinite;
+}
+@keyframes pisca { 50% { opacity: .3 } }
+
+/* ---- painel de Libras ---- */
+.libras-panel {
+  background: rgba(14, 76, 146, .1);
+  border: 1px solid rgba(120, 170, 235, .3);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.libras-panel[hidden] { display: none; }
+
+.libras-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.libras-panel__title {
+  font-family: "Cinzel", serif;
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #9ec4f0;
+  margin: 0;
+}
+.libras-panel__texto {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.6;
+  color: #dbe8fa;
+  letter-spacing: .04em;
+}
+
+/* ---- alternador do painel ---- */
+.libras-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 18px;
+  margin: 0 auto 18px;
+  cursor: pointer;
+  color: var(--ink-dim);
+  font-family: "Cinzel", serif;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: border-color .2s, color .2s;
+}
+.libras-toggle:hover { border-color: #9ec4f0; color: #dbe8fa; }
+.libras-toggle__dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background .2s, box-shadow .2s;
+}
+.libras-toggle--on .libras-toggle__dot {
+  background: #79b0f0;
+  box-shadow: 0 0 10px #79b0f0;
+}
+.libras-toggle--on { border-color: #79b0f0; color: #dbe8fa; }
+
+/* ---- progresso da cerimônia ---- */
+.wand-steps {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.wand-steps__dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  transition: background .25s, transform .25s;
+}
+.wand-steps__dot--on { background: var(--gold); transform: scale(1.35); }
+.wand-steps__dot--done { background: rgba(227, 178, 60, .5); }
+
+/* ============ TELA DA VARINHA ENTREGUE ============ */
+#screen-wand-result { text-align: center; }
+
+.wand-hero {
+  width: 200px;
+  margin: 0 auto 22px;
+  animation: reveal .6s ease both;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(14px) scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+.wand-hero svg { width: 100%; height: auto; display: block; }
+
+.wand-name {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5.4vw, 2.15rem);
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+.wand-refused {
+  font-style: italic;
+  color: var(--ink-dim);
+  max-width: 46ch;
+  margin: 0 auto 22px;
+}
+
+.wand-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.wand-specs > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 10px;
+}
+.wand-specs dt {
+  font-family: "Cinzel", serif;
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 5px;
+}
+.wand-specs dd {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.35;
+}
+
+.wand-desc {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  line-height: 1.65;
+}
+
+.wand-badge {
+  display: inline-block;
+  font-family: "Cinzel", serif;
+  font-size: .62rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(227, 178, 60, .4);
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin-bottom: 20px;
+}
+
+/* ---- histórico do diálogo ---- */
+.dialog-log {
+  text-align: left;
+  margin: 0 0 20px;
+}
+.dialog-log > summary {
+  font-family: "Cinzel", serif;
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  padding: 12px 0;
+  list-style: none;
+}
+.dialog-log > summary::-webkit-details-marker { display: none; }
+.dialog-log > summary::before {
+  content: "▸ ";
+  color: var(--ink-dim);
+}
+.dialog-log[open] > summary::before { content: "▾ "; }
+
+.log-line {
+  border-left: 2px solid var(--line);
+  padding: 0 0 0 14px;
+  margin: 0 0 14px;
+}
+.log-line:last-child { margin-bottom: 0; }
+.log-line__texto { margin: 0 0 4px; font-size: .93rem; }
+.log-line__libras {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .05em;
+  color: #9ec4f0;
+  line-height: 1.5;
+}
+
+/* ---- responsivo ---- */
+@media (max-width: 560px) {
+  .dialog { padding: 17px 18px; }
+  .dialog__texto { font-size: 1.02rem; }
+  .wand-specs { grid-template-columns: 1fr; gap: 10px; }
+  .libras-toggle { width: 100%; justify-content: center; }
+}
+
+/* ---- foco visível em tudo que é clicável ---- */
+.libras-toggle:focus-visible,
+.dialog-log > summary:focus-visible,
+.fala__libras > summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ============ FALAS (módulo varinha.js) ============ */
+.fala {
+  border-left: 2px solid var(--line);
+  padding: 0 0 0 14px;
+  margin: 0 0 16px;
+}
+.fala__texto { margin: 0 0 5px; font-size: .95rem; line-height: 1.6; }
+.fala__nota {
+  margin: 0 0 7px;
+  font-size: .82rem;
+  font-style: italic;
+  color: var(--ink-dim);
+}
+.fala__libras > summary {
+  font-family: "Cinzel", serif;
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #9ec4f0;
+  cursor: pointer;
+  list-style: none;
+}
+.fala__libras > summary::-webkit-details-marker { display: none; }
+.fala__libras > summary::before { content: "▸ "; }
+.fala__libras[open] > summary::before { content: "▾ "; }
+.fala__libras > p {
+  margin: 8px 0 0;
+  font-size: .8rem;
+  line-height: 1.55;
+  letter-spacing: .04em;
+  color: #dbe8fa;
+}
+
+/* leitor de tela: texto disponível sem alterar o visual */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
