@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="varinha.css">
 </head>
 <body>
 
@@ -93,10 +94,111 @@
       </div>
 
       <div class="result-actions">
-        <button class="btn btn--primary" id="btn-again">Tentar de novo</button>
+        <button class="btn btn--primary" id="btn-wand">Ir à Cerimônia da Varinha</button>
+        <button class="btn btn--ghost" id="btn-again">Tentar de novo</button>
         <button class="btn btn--ghost" id="btn-copy">Copiar resultado</button>
       </div>
       <p class="toast" id="toast" role="status"></p>
+    </section>
+
+    <!-- ============ TELA 4: A CERIMÔNIA DA VARINHA ============ -->
+    <section class="screen" id="screen-wand">
+      <header class="wand-head">
+        <div class="wand-shop" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <path d="M10 54 L40 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M40 24 L50 14" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <circle cx="52" cy="12" r="3.5" fill="currentColor" opacity=".7"/>
+            <circle cx="45" cy="19" r="2" fill="currentColor" opacity=".45"/>
+            <path d="M8 20 h12 M14 14 v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+            <path d="M20 42 h9 M24.5 37.5 v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Olivaras · Beco Diagonal</p>
+        <h2 class="title" style="font-size:clamp(1.5rem,5vw,2.2rem)">A Cerimônia da Varinha</h2>
+        <p class="lede" style="margin-bottom:22px">
+          A varinha escolhe o bruxo, não o contrário. O olivaras vai fazer três perguntas —
+          e pode ser que ele decida que nenhuma varinha é sua hoje.
+        </p>
+      </header>
+
+      <div class="wand-steps" id="wand-steps" aria-hidden="true"></div>
+
+      <button class="libras-toggle" id="libras-toggle" aria-pressed="false">
+        <span class="libras-toggle__dot" aria-hidden="true"></span>
+        Legenda em Libras
+      </button>
+
+      <div class="libras-panel" id="libras-panel" hidden>
+        <div class="libras-panel__head">
+          <h3 class="libras-panel__title">Sinal em Libras</h3>
+        </div>
+        <p class="libras-panel__texto" id="libras-texto">—</p>
+      </div>
+
+      <div class="dialog" role="region" aria-live="polite" aria-labelledby="dialog-name">
+        <div class="dialog__who">
+          <span class="dialog__avatar" aria-hidden="true">✦</span>
+          <span class="dialog__name" id="dialog-name">Olivaras</span>
+        </div>
+        <p class="dialog__texto" id="dialog-texto" data-falas="" data-libras="" data-nota="">
+          Você chega à loja. O velho está atrás do balcão, medindo uma caixa com fita métrica.
+        </p>
+        <p class="dialog__nota" id="dialog-nota">
+          Ele não olha para você — ainda. Mas sabe exatamente quantos passos você deu até aqui.
+        </p>
+        <p class="dialog__cont" id="dialog-cont">Clique para continuar</p>
+      </div>
+
+      <div class="quiz-body">
+        <h3 class="question" id="wand-question" style="font-size:clamp(1.1rem,3.2vw,1.35rem)">—</h3>
+        <div class="options" id="wand-options" role="group" aria-labelledby="wand-question"></div>
+      </div>
+
+      <div class="quiz-foot">
+        <button class="btn btn--ghost" id="wand-back" disabled>Voltar</button>
+      </div>
+    </section>
+
+    <!-- ============ TELA 5: A VARINHA ============ -->
+    <section class="screen" id="screen-wand-result">
+      <p class="eyebrow" id="wand-eyebrow">A varinha decidiu</p>
+
+      <div class="wand-hero" id="wand-hero" aria-hidden="true">
+        <svg viewBox="0 0 200 90" role="img">
+          <path d="M18 72 Q100 30 182 18" stroke="currentColor" stroke-width="6"
+                stroke-linecap="round" fill="none"/>
+          <path d="M18 72 Q100 30 182 18" stroke="#fff8e6" stroke-width="1.6"
+                stroke-linecap="round" fill="none" opacity=".55"/>
+          <circle cx="182" cy="18" r="9" fill="currentColor" opacity=".35"/>
+          <circle cx="182" cy="18" r="4" fill="currentColor"/>
+          <circle cx="44" cy="60" r="2.2" fill="currentColor" opacity=".6"/>
+          <circle cx="86" cy="42" r="2" fill="currentColor" opacity=".45"/>
+          <circle cx="130" cy="29" r="2.6" fill="currentColor" opacity=".55"/>
+        </svg>
+      </div>
+
+      <span class="wand-badge" id="wand-badge">—</span>
+      <h2 class="wand-name" id="wand-name">—</h2>
+      <p class="wand-refused" id="wand-refused" hidden></p>
+
+      <dl class="wand-specs">
+        <div><dt>Madeira</dt><dd id="wand-wood"></dd></div>
+        <div><dt>Núcleo</dt><dd id="wand-core"></dd></div>
+        <div><dt>Comprimento</dt><dd id="wand-length"></dd></div>
+      </dl>
+
+      <div class="wand-desc" id="wand-desc"></div>
+
+      <details class="dialog-log" id="dialog-log">
+        <summary>Relembrar o diálogo completo</summary>
+        <div id="dialog-log-body"></div>
+      </details>
+
+      <div class="result-actions">
+        <button class="btn btn--primary" id="btn-wand-again">Refazer a cerimônia</button>
+        <button class="btn btn--ghost" id="btn-restart-all">Recomeçar do Chapéu</button>
+      </div>
     </section>
 
   </main>
@@ -105,6 +207,8 @@
     <p>Mini projeto de fã · as quatro casas de Hogwarts · <span id="year"></span></p>
   </footer>
 
+  <script src="varinha.js"></script>
   <script src="app.js"></script>
+  <script src="cerimonia.js"></script>
 </body>
 </html>
