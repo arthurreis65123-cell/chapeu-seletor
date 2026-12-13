@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapéu Seletor — Descubra sua Casa em Hogwarts</title>
+  <meta name="description" content="Responda 6 perguntas e descubra se você pertence à Grifinória, Sonserina, Corvinal ou Lufa-Lufa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="stars" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <!-- ============ TELA 1: INÍCIO ============ -->
+    <section class="screen screen--active" id="screen-start">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 120 140" role="img">
+          <path d="M60 4 L112 22 V70 C112 104 88 126 60 136 C32 126 8 104 8 70 V22 Z"
+                fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M60 16 L100 30 V70 C100 97 82 115 60 124 C38 115 20 97 20 70 V30 Z"
+                fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+          <circle cx="60" cy="60" r="9" fill="currentColor" opacity=".9"/>
+          <circle cx="44" cy="76" r="6" fill="currentColor" opacity=".7"/>
+          <circle cx="76" cy="76" r="6" fill="currentColor" opacity=".7"/>
+          <circle cx="60" cy="92" r="5" fill="currentColor" opacity=".5"/>
+        </svg>
+      </div>
+
+      <p class="eyebrow">Escola de Magia e Bruxaria de Hogwarts</p>
+      <h1 class="title">O Chapéu Seletor</h1>
+      <p class="lede">
+        São quatro casas. Cada uma guarda uma virtude diferente, e o chapéu
+        enxerga além do que você diz — ele lê o que você <em>escolheria</em> fazer.
+      </p>
+
+      <div class="houses-preview" id="houses-preview"></div>
+
+      <button class="btn btn--primary" id="btn-start">Colocar o chapéu</button>
+
+      <p class="hint">6 perguntas · cerca de 1 minuto · sem cadastro</p>
+    </section>
+
+    <!-- ============ TELA 2: PERGUNTAS ============ -->
+    <section class="screen" id="screen-quiz">
+      <header class="quiz-head">
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
+          <div class="progress__fill" id="progress-fill"></div>
+        </div>
+        <p class="quiz-count"><span id="q-index">1</span> de <span id="q-total">6</span></p>
+      </header>
+
+      <div class="quiz-body">
+        <h2 class="question" id="question-text">—</h2>
+        <div class="options" id="options" role="group" aria-labelledby="question-text"></div>
+      </div>
+
+      <div class="quiz-foot">
+        <button class="btn btn--ghost" id="btn-back" disabled>Voltar</button>
+        <button class="btn btn--primary" id="btn-next" disabled>Próxima</button>
+      </div>
+    </section>
+
+    <!-- ============ TELA 3: RESULTADO ============ -->
+    <section class="screen" id="screen-result">
+      <p class="eyebrow" id="result-eyebrow">O chapéu pensou muito…</p>
+      <div class="result-crest" id="result-crest" aria-hidden="true"></div>
+      <h2 class="result-house" id="result-house">—</h2>
+      <p class="result-tagline" id="result-tagline"></p>
+
+      <blockquote class="result-quote" id="result-quote"></blockquote>
+
+      <div class="result-detail">
+        <h3>Sobre a sua casa</h3>
+        <p id="result-desc"></p>
+        <dl class="result-meta">
+          <div><dt>Fundador</dt><dd id="result-founder"></dd></div>
+          <div><dt>Elemento</dt><dd id="result-element"></dd></div>
+          <div><dt>Animal</dt><dd id="result-animal"></dd></div>
+          <div><dt>Cores</dt><dd id="result-colors"></dd></div>
+          <div><dt>Fantasma</dt><dd id="result-ghost"></dd></div>
+          <div><dt>Sala comunal</dt><dd id="result-room"></dd></div>
+        </dl>
+      </div>
+
+      <div class="result-scores">
+        <h3>Como o chapéu votou</h3>
+        <div id="score-bars"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn--primary" id="btn-again">Tentar de novo</button>
+        <button class="btn btn--ghost" id="btn-copy">Copiar resultado</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p>Mini projeto de fã · as quatro casas de Hogwarts · <span id="year"></span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
