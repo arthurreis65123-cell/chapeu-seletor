@@ -5,15 +5,43 @@
 /* ============ A TELA DO CASTELO ============ */
 #screen-castelo { text-align: center; }
 
-.castelo-cena {
+/* As duas cenas usam as imagens enviadas pelo usuário. `figure` e
+   `figcaption` vêm com margem do navegador, então zeramos aqui. */
+.castelo-cena,
+.sala-cena {
   position: relative;
+  margin: 0 0 24px;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #101430 0%, #0a0c1c 100%);
-  margin-bottom: 24px;
+  background: #0a0c1c;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .5);
 }
-.castelo-cena svg { width: 100%; height: auto; display: block; }
+.castelo-cena img,
+.sala-cena img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.castelo-cena figcaption,
+.sala-cena figcaption {
+  font-family: "Cinzel", serif;
+  font-size: .66rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding: 11px 14px;
+  background: rgba(0, 0, 0, .35);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+/* A cena do castelo é mais baixa, para dar peso ao primeiro impacto
+   de ver Hogwarts sem empurrar o texto para fora da tela. */
+.castelo-cena img { aspect-ratio: 16 / 8; }
+.sala-cena { margin-top: 22px; }
 
 .castelo-brasao {
   width: 84px;
@@ -223,4 +251,5 @@
   .gacha { padding: 18px; }
   .patrono-hero { width: 150px; }
   .castelo-brasao { width: 68px; height: 68px; }
+  .castelo-cena { margin-bottom: 18px; }
 }
