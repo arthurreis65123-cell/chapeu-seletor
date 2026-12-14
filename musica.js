@@ -1,167 +1,199 @@
 /* ============================================================
-   Chapéu Seletor — Música da Cerimônia da Varinha
+   Chapéu Seletor — Trilha sonora em duas faixas
    ------------------------------------------------------------
-   A trilha toca SÓ na tela da Cerimônia da Varinha — a loja do
-   Olivaras e a varinha entregue. No Chapéu (início, quiz e
-   resultado) o site fica em silêncio.
+   Duas músicas diferentes, uma para cada metade do site:
+
+     Chapéu Seletor  (início, quiz, resultado)  → trilha-chapeu.mp3
+     Cerimônia da Varinha (loja e varinha)      → trilha.mp3
+
+   Cada faixa só toca nas suas telas. Ao trocar de metade, a música
+   da outra para onde está — voltar depois retoma do mesmo ponto.
 
    O áudio é opcional e começa pausado: navegadores bloqueiam som
    automático, e impor música a quem não pediu é ruim por outros
-   motivos também. O botão só aparece quando o arquivo existe.
+   motivos também. Cada botão só aparece quando o arquivo existe.
 
-   COMO TROCAR A MÚSICA
-   --------------------
-   Suba outro arquivo com o nome `trilha.mp3` na raiz do
-   repositório, por cima do atual. O Git guarda o antigo.
+   COMO COLOCAR OU TROCAR AS MÚSICAS
+   ---------------------------------
+   Suba na raiz do repositório, junto do index.html:
+     trilha-chapeu.mp3  → música do Chapéu
+     trilha.mp3         → música da Cerimônia da Varinha
+   Sobrescrever o arquivo pelo GitHub já basta; o Git guarda o antigo.
 
-   Formatos aceitos, na ordem em que são procurados:
-     trilha.mp3 → trilha.m4a → trilha.ogg → trilha.wav
+   Formatos aceitos por faixa, na ordem em que são procurados:
+     .mp3 → .m4a → .ogg → .wav
    ============================================================ */
 
-const TRILHA_CANDIDATOS = [
-  "trilha.mp3",
-  "trilha.m4a",
-  "trilha.ogg",
-  "trilha.wav"
+/* Cada faixa: o nome-base dos arquivos e as telas em que ela toca.
+   As duas são independentes — se uma faltar, a outra funciona. */
+const FAIXAS = [
+  {
+    id: "chapeu",
+    arquivos: ["trilha-chapeu.mp3", "trilha-chapeu.m4a",
+               "trilha-chapeu.ogg", "trilha-chapeu.wav"],
+    telas: ["screen-start", "screen-quiz", "screen-result"],
+    volume: 0.16,
+    audio: null,
+    achou: false,
+    ligada: true
+  },
+  {
+    id: "varinha",
+    arquivos: ["trilha.mp3", "trilha.m4a", "trilha.ogg", "trilha.wav"],
+    telas: ["screen-wand", "screen-wand-result"],
+    volume: 0.18,
+    audio: null,
+    achou: false,
+    ligada: true
+  }
 ];
 
-/* Telas em que a trilha é permitida. A música começa ao entrar numa
-   delas e para ao sair — nada toca durante o Chapéu. */
-const TELAS_COM_MUSICA = ["screen-wand", "screen-wand-result"];
+/* ---------- 1. ACHAR OS ARQUIVOS ---------- */
 
-const musica = {
-  audio: null,
-  achou: false,
-  volumeAlvo: 0.18,
-  ligada: true          // preferência do usuário, sobrevive à navegação
-};
-
-/* ---------- 1. PROCURA O ARQUIVO ---------- */
-
-function procurarTrilha(i = 0) {
-  if (i >= TRILHA_CANDIDATOS.length) {
-    musica.achou = false;
+/* Testa os nomes em sequência. O tipo de conteúdo separa um áudio
+   real de uma página de erro que o servidor devolva no lugar. */
+function procurarArquivo(faixa, i = 0) {
+  if (i >= faixa.arquivos.length) {
+    faixa.achou = false;
+    atualizarBotoes();
     return;
   }
 
-  const url = TRILHA_CANDIDATOS[i];
+  const url = faixa.arquivos[i];
 
   fetch(url, { method: "HEAD" })
     .then((r) => {
-      // Um servidor pode devolver 200 com HTML de fallback; o tipo de
-      // conteúdo separa um áudio real de uma página de erro.
       const tipo = r.headers.get("content-type") || "";
       if (r.ok && !tipo.includes("text/html")) {
-        musica.achou = true;
-        montarPlayer(url);
+        faixa.achou = true;
+        montarAudio(faixa, url);
       } else {
-        procurarTrilha(i + 1);
+        procurarArquivo(faixa, i + 1);
       }
     })
-    .catch(() => procurarTrilha(i + 1));
+    .catch(() => procurarArquivo(faixa, i + 1));
 }
 
-/* ---------- 2. MONTA O BOTÃO ---------- */
+/* ---------- 2. PREPARAR O ÁUDIO DE CADA FAIXA ---------- */
 
-function montarPlayer(url) {
-  const box = document.getElementById("musica");
-  if (!box) return;
-
+function montarAudio(faixa, url) {
   const audio = new Audio();
   audio.src = url;
   audio.loop = true;
-  audio.volume = musica.volumeAlvo;
-  audio.preload = "none";
-  musica.audio = audio;
+  audio.volume = faixa.volume;
+  audio.preload = "none";     // só baixa quando alguém aperta play
+  faixa.audio = audio;
+
+  audio.addEventListener("error", () => {
+    faixa.achou = false;
+    if (faixa.audio) faixa.audio.pause();
+    atualizarBotoes();
+  });
+
+  sincronizar();
+}
+
+/* ---------- 3. QUAL FAIXA A TELA PEDE ---------- */
+
+function faixaDaTelaAtual() {
+  return FAIXAS.find((f) =>
+    f.telas.some((id) => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains("screen--active");
+    })
+  ) || null;
+}
+
+/* ---------- 4. LIGAR A MÚSICA À TELA ---------- */
+
+function sincronizar() {
+  const pedida = faixaDaTelaAtual();
+
+  FAIXAS.forEach((f) => {
+    if (!f.audio) return;
+
+    if (f === pedida && f.ligada) {
+      // É a faixa desta tela e o usuário quer som: toca.
+      f.audio.play().catch(() => {});
+    } else if (!f.audio.paused) {
+      // Não é a faixa desta tela (ou está desligada): para sem zerar,
+      // para retomar do mesmo ponto se o usuário voltar.
+      f.audio.pause();
+    }
+  });
+
+  atualizarBotoes();
+}
+
+/* ---------- 5. O BOTÃO ---------- */
+/* Um único botão, que se refere sempre à faixa da tela atual. Assim
+   não há dois controles na tela ao mesmo tempo. */
+
+function atualizarBotoes() {
+  const box = document.getElementById("musica");
+  if (!box) return;
+
+  const faixa = faixaDaTelaAtual();
+
+  // Sem faixa para esta tela, ou sem arquivo: o botão não aparece.
+  if (!faixa || !faixa.achou || !faixa.audio) {
+    box.hidden = true;
+    return;
+  }
+
+  box.hidden = false;
 
   const btn = document.getElementById("musica-btn");
   const icone = document.getElementById("musica-icone");
   const rotulo = document.getElementById("musica-rotulo");
+  const tocando = !faixa.audio.paused;
 
-  window.pintarMusica = function () {
-    const tocando = !audio.paused;
-    icone.textContent = tocando ? "❚❚" : "▶";
-    rotulo.textContent = tocando ? "Pausar música" : "Tocar música";
-    btn.setAttribute("aria-pressed", String(tocando));
-    btn.classList.toggle("musica-btn--on", tocando);
-  };
-
-  btn.addEventListener("click", () => {
-    musica.ligada = !musica.ligada;
-
-    if (musica.ligada && telaAtualTemMusica()) {
-      audio.play()
-        .then(() => window.pintarMusica())
-        .catch(() => { rotulo.textContent = "Não foi possível tocar"; });
-    } else {
-      audio.pause();
-      window.pintarMusica();
-    }
-  });
-
-  // Se o arquivo existir mas estiver corrompido, esconde o player.
-  audio.addEventListener("error", () => { box.hidden = true; });
-
-  sincronizarMusicaComTela();
+  icone.textContent = tocando ? "❚❚" : "▶";
+  rotulo.textContent = tocando ? "Pausar música" : "Tocar música";
+  btn.setAttribute("aria-pressed", String(tocando));
+  btn.classList.toggle("musica-btn--on", tocando);
 }
 
-/* ---------- 3. LIGA A MÚSICA À TELA ATUAL ---------- */
+function alternarMusica() {
+  const faixa = faixaDaTelaAtual();
+  if (!faixa || !faixa.audio) return;
 
-function telaAtualTemMusica() {
-  return TELAS_COM_MUSICA.some((id) => {
-    const el = document.getElementById(id);
-    return el && el.classList.contains("screen--active");
-  });
-}
+  faixa.ligada = !faixa.ligada;
 
-function sincronizarMusicaComTela() {
-  const box = document.getElementById("musica");
-  if (!box || !musica.achou) return;
-
-  const permitida = telaAtualTemMusica();
-
-  // O botão só existe na cerimônia — no Chapéu o site fica em silêncio.
-  box.hidden = !permitida;
-
-  if (!musica.audio) return;
-
-  if (permitida && musica.ligada) {
-    musica.audio.play().then(window.pintarMusica).catch(() => {});
-  } else if (!permitida) {
-    // Saiu da cerimônia: para a música onde está, sem zerar o tempo.
-    musica.audio.pause();
+  if (faixa.ligada) {
+    faixa.audio.play()
+      .then(atualizarBotoes)
+      .catch(() => {
+        const r = document.getElementById("musica-rotulo");
+        if (r) r.textContent = "Não foi possível tocar";
+      });
+  } else {
+    faixa.audio.pause();
+    atualizarBotoes();
   }
-
-  if (window.pintarMusica) window.pintarMusica();
 }
 
-/* Chamado pelo cerimonia.js quando a tela da varinha entra. */
-window.aoEntrarNaCerimonia = function () {
-  sincronizarMusicaComTela();
-};
+/* ---------- 6. INICIALIZAÇÃO ---------- */
 
-/* ---------- 4. INICIALIZAÇÃO ---------- */
-
-/* O app.js troca de tela pelo show(). Em vez de observar mudanças de
-   classe — o que disparava o observador no meio da troca e atropelava
-   a transição, deixando a tela da cerimônia sem .screen--active e
-   fazendo o botão "não ir" — o musica.js apenas pergunta à tela, de
-   tempos em tempos, se ela é uma das que tocam trilha. Simples, sem
-   laço de eventos. */
 document.addEventListener("DOMContentLoaded", () => {
-  procurarTrilha();
+  FAIXAS.forEach((f) => procurarArquivo(f));
 
-  let telaAnterior = null;
+  const btn = document.getElementById("musica-btn");
+  if (btn) btn.addEventListener("click", alternarMusica);
+
+  /* O app troca de tela pelo show(). Em vez de observar mudanças de
+     classe — o que disparava no meio da transição e atropelava a
+     troca — perguntamos de tempos em tempos qual tela está ativa,
+     e só agimos quando isso muda de verdade. */
+  let anterior = null;
 
   setInterval(() => {
-    const atual = TELAS_COM_MUSICA.find((id) => {
-      const el = document.getElementById(id);
-      return el && el.classList.contains("screen--active");
-    }) || null;
+    const pedida = faixaDaTelaAtual();
+    const chave = pedida ? pedida.id : null;
 
-    if (atual !== telaAnterior) {
-      telaAnterior = atual;
-      sincronizarMusicaComTela();
+    if (chave !== anterior) {
+      anterior = chave;
+      sincronizar();
     }
   }, 300);
 });
