@@ -1,0 +1,291 @@
+/* ============================================================
+   Chapeu Seletor - Castelo: controle da Sala Precisa
+   ------------------------------------------------------------
+   Liga a interface ao sorteio de patrono.js. O fluxo e:
+
+     chegada ao castelo -> tres perguntas -> conjurar (gacha)
+
+   O gacha mostra as chances reais antes do sorteio, e elas mudam
+   conforme as respostas. Tres tentativas: cada uma consome uma, e
+   todas ficam registradas no historico.
+   ============================================================ */
+
+const castelo = {
+  cena: "chegada",      /* chegada | perguntas | gacha */
+  indice: 0,
+  sorteando: false
+};
+
+const cel = (id) => document.getElementById(id);
+
+/* ---------- 1. ENTRADA ---------- */
+
+function abrirCastelo(houseId) {
+  castelo.cena = "chegada";
+  castelo.indice = 0;
+  gacha.respostas = {};
+  gacha.indice = 0;
+  gacha.tentativas = 3;
+  gacha.sorteados = [];
+
+  const h = HOUSES[houseId];
+  const scr = cel("screen-castelo");
+  scr.style.color = h ? h.hex : "#e3b23c";
+
+  const brasao = cel("castelo-brasao");
+  brasao.hidden = false;
+  brasao.alt = "Brasao da " + (h ? h.name : "sua casa");
+  brasao.src = "casa-" + houseId + ".png";
+  brasao.onerror = () => { brasao.hidden = true; };
+
+  cel("castelo-casa").textContent = h ? h.name : "";
+
+  mostrarCena("chegada");
+
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
+  scr.classList.add("screen--active");
+  scr.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+
+/* ---------- 2. TROCA DE CENA ---------- */
+
+function mostrarCena(nome) {
+  castelo.cena = nome;
+
+  ["chegada", "perguntas", "gacha"].forEach((c) => {
+    const bloco = cel("castelo-" + c);
+    if (bloco) bloco.hidden = (c !== nome);
+  });
+
+  atualizarPassosCastelo();
+}
+
+function atualizarPassosCastelo() {
+  const box = cel("castelo-passos");
+  if (!box) return;
+  box.innerHTML = "";
+
+  const etapas = ["chegada", "perguntas", "gacha"];
+  etapas.forEach((e) => {
+    const d = document.createElement("span");
+    d.className = "wand-steps__dot";
+    if (etapas.indexOf(e) < etapas.indexOf(castelo.cena)) d.classList.add("wand-steps__dot--done");
+    if (e === castelo.cena) d.classList.add("wand-steps__dot--on");
+    box.appendChild(d);
+  });
+}
+
+/* ---------- 3. AS PERGUNTAS ---------- */
+
+function comecarPerguntas() {
+  cel("castelo-texto").textContent =
+    "Voce atravessa o salao de entrada. As escadas se movem sozinhas la em cima, e ninguem mais parece achar isso estranho. A sua frente, uma porta que nao estava ali ontem se abre.";
+  mostrarCena("perguntas");
+  renderPerguntaPatrono();
+}
+
+function renderPerguntaPatrono() {
+  const q = PERGUNTAS_PATRONO[gacha.indice];
+  const escolhido = gacha.respostas[q.id];
+
+  cel("patrono-question").textContent = q.q;
+
+  const box = cel("patrono-options");
+  box.innerHTML = "";
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(escolhido === opt.tag));
+    if (escolhido === opt.tag) btn.classList.add("option--selected");
+
+    btn.innerHTML =
+      '<span class="option__mark">' + String.fromCharCode(65 + i) + '</span><span>' + opt.t + '</span>';
+
+    btn.addEventListener("click", () => responderPatrono(q.id, opt.tag));
+    box.appendChild(btn);
+  });
+
+  cel("patrono-voltar").disabled = gacha.indice === 0;
+  atualizarPassosCastelo();
+}
+
+function responderPatrono(id, tag) {
+  gacha.respostas[id] = tag;
+  gacha.indice += 1;
+
+  if (gacha.indice < PERGUNTAS_PATRONO.length) {
+    renderPerguntaPatrono();
+  } else {
+    irParaGacha();
+  }
+}
+
+function voltarPergunta() {
+  if (gacha.indice > 0) {
+    gacha.indice -= 1;
+    renderPerguntaPatrono();
+  }
+}
+
+/* ---------- 4. O GACHA ---------- */
+
+function irParaGacha() {
+  mostrarCena("gacha");
+  renderChances();
+  atualizarBotaoConjurar();
+}
+
+/* Desenha a lista de chances reais. Os doze patronos aparecem, com o
+   percentual que a conta devolveu - nada aqui e numero inventado. */
+function renderChances() {
+  const box = cel("chances");
+  box.innerHTML = "";
+
+  const lista = calcularPesos();
+  const maior = Math.max(...lista.map((p) => p.chance));
+
+  lista.forEach((p) => {
+    const row = document.createElement("div");
+    row.className = "chance" + (p.raridade === "lendario" ? " chance--lendario" : "");
+    row.innerHTML =
+      '<div class="chance__topo">' +
+        '<span class="chance__nome">' + p.emoji + ' ' + p.nome +
+          ' <span class="raridade raridade--' + p.raridade + '">' +
+            ROTULO_RARIDADE[p.raridade] + '</span></span>' +
+        '<span class="chance__pct">' + (p.chance * 100).toFixed(1) + '%</span>' +
+      '</div>' +
+      '<div class="chance__trilha"><div class="chance__fill"></div></div>';
+    box.appendChild(row);
+
+    requestAnimationFrame(() => {
+      row.querySelector(".chance__fill").style.width = ((p.chance / maior) * 100) + "%";
+    });
+  });
+}
+
+function atualizarBotaoConjurar() {
+  const btn = cel("btn-conjurar");
+  const cont = cel("gacha-tentativas");
+
+  cont.textContent = gacha.tentativas === 1
+    ? "1 tentativa"
+    : gacha.tentativas + " tentativas";
+
+  btn.disabled = gacha.tentativas <= 0 || castelo.sorteando;
+  btn.textContent = gacha.tentativas <= 0 ? "Tentativas esgotadas" : "Expecto Patronum";
+}
+
+function conjurar() {
+  if (castelo.sorteando || gacha.tentativas <= 0) return;
+
+  castelo.sorteando = true;
+  gacha.tentativas -= 1;
+  atualizarBotaoConjurar();
+
+  const efeito = cel("expecto");
+
+  /* A explosao de luz cobre a tela enquanto o sorteio acontece. */
+  efeito.hidden = false;
+  efeito.classList.remove("expecto");
+  void efeito.offsetWidth;
+  efeito.classList.add("expecto");
+
+  setTimeout(() => {
+    const p = sortear();
+    gacha.sorteados.push(p);
+    gacha.ultimo = p;
+
+    mostrarPatrono(p);
+    renderHistorico();
+    atualizarBotaoConjurar();
+
+    efeito.hidden = true;
+    castelo.sorteando = false;
+  }, 900);
+}
+
+/* ---------- 5. O RESULTADO ---------- */
+
+function mostrarPatrono(p) {
+  cel("patrono-eyebrow").textContent = "Seu Patrono";
+  cel("patrono-emoji").textContent = p.emoji;
+  cel("patrono-nome").textContent = p.nome;
+
+  const selo = cel("patrono-selo");
+  selo.textContent = ROTULO_RARIDADE[p.raridade];
+  selo.className = "patrono-selo raridade--" + p.raridade;
+
+  cel("patrono-desc").textContent = p.desc;
+
+  /* Cor por raridade, para o resultado comunicar o que saiu. */
+  const cor = p.raridade === "lendario" ? "#e3b23c"
+            : p.raridade === "raro" ? "#9ec4f0"
+            : "#b9ae94";
+  cel("patrono-resultado").style.color = cor;
+  cel("patrono-resultado").hidden = false;
+
+  cel("patrono-chance-obtida").textContent =
+    "Chance desta tentativa: " + (p.chance * 100).toFixed(1) + "%";
+}
+
+function renderHistorico() {
+  const box = cel("historico-lista");
+  box.innerHTML = "";
+
+  gacha.sorteados.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "historico-linha";
+    row.innerHTML =
+      '<span>' + p.emoji + ' ' + p.nome + '</span>' +
+      '<span class="historico-linha__nota">' + ROTULO_RARIDADE[p.raridade] +
+      ' - tentativa ' + (i + 1) + '</span>';
+    box.appendChild(row);
+  });
+
+  cel("patrono-historico").hidden = gacha.sorteados.length === 0;
+}
+
+/* ---------- 6. ACOES ---------- */
+
+function refazerPatrono() {
+  gacha.respostas = {};
+  gacha.indice = 0;
+  gacha.tentativas = 3;
+  gacha.sorteados = [];
+
+  cel("patrono-resultado").hidden = true;
+  cel("patrono-historico").hidden = true;
+
+  mostrarCena("chegada");
+  cel("castelo-texto").textContent =
+    "Voce volta ao salao de entrada. A porta continua la - e continua aberta.";
+}
+
+/* ---------- 7. INICIALIZACAO ---------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+  cel("btn-castelo").addEventListener("click", () => abrirCastelo(casaDoChapeu_()));
+  cel("btn-entrar-sala").addEventListener("click", comecarPerguntas);
+  cel("patrono-voltar").addEventListener("click", voltarPergunta);
+  cel("btn-conjurar").addEventListener("click", conjurar);
+  cel("btn-patrono-again").addEventListener("click", refazerPatrono);
+  cel("btn-voltar-castelo").addEventListener("click", refazerPatrono);
+  cel("btn-restart-tudo").addEventListener("click", () => {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
+    cel("screen-start").classList.add("screen--active");
+    cel("btn-again").click();
+    cel("screen-start").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+});
+
+/* A casa vem do Chapeu, via tally() do app.js - com protecao caso
+   esse arquivo nao esteja disponivel por algum motivo. */
+function casaDoChapeu_() {
+  if (typeof tally === "function") {
+    try { return tally().ranked[0].id; } catch (e) { /* padrao abaixo */ }
+  }
+  return "gryffindor";
+}

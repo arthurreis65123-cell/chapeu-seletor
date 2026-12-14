@@ -1,0 +1,226 @@
+/* ============================================================
+   Chapeu Seletor - Castelo e Sala Precisa (estilos)
+   ============================================================ */
+
+/* ============ A TELA DO CASTELO ============ */
+#screen-castelo { text-align: center; }
+
+.castelo-cena {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #101430 0%, #0a0c1c 100%);
+  margin-bottom: 24px;
+}
+.castelo-cena svg { width: 100%; height: auto; display: block; }
+
+.castelo-brasao {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(227, 178, 60, .35);
+  margin: 0 auto 18px;
+  display: block;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+}
+.castelo-brasao[hidden] { display: none; }
+
+/* ============ O GACHA ============ */
+
+.gacha {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.gacha__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.gacha__titulo {
+  font-family: "Cinzel", serif;
+  font-size: .76rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0;
+}
+.gacha__tentativas {
+  font-family: "Cinzel", serif;
+  font-size: .74rem;
+  letter-spacing: .1em;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- barra de chance ---- */
+.chance { margin-bottom: 11px; }
+.chance:last-child { margin-bottom: 0; }
+.chance__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .84rem;
+  margin-bottom: 5px;
+}
+.chance__nome { font-family: "Cinzel", serif; font-size: .76rem; letter-spacing: .05em; }
+.chance__pct { color: var(--ink-dim); font-variant-numeric: tabular-nums; font-size: .8rem; }
+.chance__trilha {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .09);
+  overflow: hidden;
+}
+.chance__fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: #9ec4f0;
+  transition: width .6s cubic-bezier(.4, 0, .2, 1);
+}
+.chance--lendario .chance__nome { color: var(--gold); }
+
+.raridade {
+  font-family: "Cinzel", serif;
+  font-size: .58rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-left: 8px;
+  border: 1px solid currentColor;
+  opacity: .8;
+}
+.raridade--lendario { color: var(--gold); }
+.raridade--raro { color: #9ec4f0; }
+.raridade--comum { color: var(--ink-dim); }
+
+/* ---- o botao de conjurar ---- */
+.conjurar {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  font-family: "Cinzel", serif;
+  font-size: .95rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 16px 24px;
+  border: 1px solid rgba(158, 196, 240, .5);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(120, 170, 235, .22), rgba(120, 170, 235, .08));
+  color: #dbe8fa;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .16s;
+}
+.conjurar:hover:not(:disabled) {
+  border-color: #9ec4f0;
+  background: linear-gradient(180deg, rgba(120, 170, 235, .34), rgba(120, 170, 235, .14));
+}
+.conjurar:active:not(:disabled) { transform: translateY(1px); }
+.conjurar:disabled { opacity: .4; cursor: not-allowed; }
+.conjurar:focus-visible { outline: 2px solid #9ec4f0; outline-offset: 3px; }
+
+/* ---- a explosao de luz ---- */
+.expecto {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, rgba(190, 225, 255, .9) 0%, rgba(120, 170, 235, .35) 32%, transparent 62%);
+  animation: expecto .9s ease-out forwards;
+}
+@keyframes expecto {
+  0%   { opacity: 0; }
+  22%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.expecto__texto {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 30px #9ec4f0, 0 0 60px #79b0f0;
+}
+
+/* ============ RESULTADO DO PATRONO ============ */
+
+.patrono-hero {
+  width: 190px;
+  margin: 0 auto 20px;
+  animation: reveal .7s ease both;
+}
+.patrono-hero svg { width: 100%; height: auto; display: block; }
+
+.patrono-nome {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 6.4vw, 2.6rem);
+  margin: 0 0 8px;
+  line-height: 1.15;
+}
+
+.patrono-selo {
+  display: inline-block;
+  font-family: "Cinzel", serif;
+  font-size: .62rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 5px 15px;
+  border: 1px solid currentColor;
+  margin-bottom: 20px;
+}
+
+.historico {
+  text-align: left;
+  margin: 0 0 20px;
+}
+.historico > summary {
+  font-family: "Cinzel", serif;
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  padding: 12px 0;
+  list-style: none;
+}
+.historico > summary::-webkit-details-marker { display: none; }
+.historico > summary::before { content: "\25b8 "; color: var(--ink-dim); }
+.historico[open] > summary::before { content: "\25be "; }
+.historico > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.historico-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+}
+.historico-linha:last-child { border-bottom: 0; }
+.historico-linha__nota {
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  font-family: "Cinzel", serif;
+}
+
+@media (max-width: 560px) {
+  .gacha { padding: 18px; }
+  .patrono-hero { width: 150px; }
+  .castelo-brasao { width: 68px; height: 68px; }
+}
