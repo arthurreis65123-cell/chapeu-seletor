@@ -3,8 +3,8 @@
    ------------------------------------------------------------
    Duas músicas diferentes, uma para cada metade do site:
 
-     Chapéu Seletor  (início, quiz, resultado)  → trilha-chapeu.mp3
-     Cerimônia da Varinha (loja e varinha)      → trilha.mp3
+     Chapéu Seletor (início, quiz, resultado)  → trilha-chapeu.mp3
+     Cerimônia da Varinha + Sala Precisa       → trilha.mp3
 
    Cada faixa só toca nas suas telas. Ao trocar de metade, a música
    da outra para e a nova começa do ponto onde ficou.
@@ -16,7 +16,7 @@
    ---------------------------------
    Suba na raiz do repositório, junto do index.html:
      trilha-chapeu.mp3  → música do Chapéu
-     trilha.mp3         → música da Cerimônia da Varinha
+     trilha.mp3         → música da Varinha e da Sala Precisa
    Sobrescrever o arquivo pelo GitHub já basta; o Git guarda o antigo.
 
    Formatos aceitos por faixa, na ordem em que são procurados:
@@ -37,7 +37,7 @@ const FAIXAS = [
   {
     id: "varinha",
     arquivos: ["trilha.mp3", "trilha.m4a", "trilha.ogg", "trilha.wav"],
-    telas: ["screen-wand", "screen-wand-result"],
+    telas: ["screen-wand", "screen-wand-result", "screen-castelo"],
     volume: 0.18,
     audio: null,
     achou: false,
