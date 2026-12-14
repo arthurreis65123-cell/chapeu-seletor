@@ -7,11 +7,10 @@
      Cerimônia da Varinha (loja e varinha)      → trilha.mp3
 
    Cada faixa só toca nas suas telas. Ao trocar de metade, a música
-   da outra para onde está — voltar depois retoma do mesmo ponto.
+   da outra para e a nova começa do ponto onde ficou.
 
-   O áudio é opcional e começa pausado: navegadores bloqueiam som
-   automático, e impor música a quem não pediu é ruim por outros
-   motivos também. Cada botão só aparece quando o arquivo existe.
+   O áudio começa pausado: navegadores bloqueiam som automático, e
+   impor música a quem não pediu é ruim por outros motivos também.
 
    COMO COLOCAR OU TROCAR AS MÚSICAS
    ---------------------------------
@@ -24,8 +23,6 @@
      .mp3 → .m4a → .ogg → .wav
    ============================================================ */
 
-/* Cada faixa: o nome-base dos arquivos e as telas em que ela toca.
-   As duas são independentes — se uma faltar, a outra funciona. */
 const FAIXAS = [
   {
     id: "chapeu",
@@ -48,10 +45,17 @@ const FAIXAS = [
   }
 ];
 
+/* O usuário já interagiu com a página? O navegador só deixa tocar
+   áudio depois de um gesto (clique, toque, tecla). Guardamos isso
+   para não tentar tocar antes da hora e engolir o erro em silêncio. */
+let houveGesto = false;
+
+["click", "keydown", "touchstart"].forEach((ev) => {
+  document.addEventListener(ev, () => { houveGesto = true; }, { once: false });
+});
+
 /* ---------- 1. ACHAR OS ARQUIVOS ---------- */
 
-/* Testa os nomes em sequência. O tipo de conteúdo separa um áudio
-   real de uma página de erro que o servidor devolva no lugar. */
 function procurarArquivo(faixa, i = 0) {
   if (i >= faixa.arquivos.length) {
     faixa.achou = false;
@@ -63,6 +67,8 @@ function procurarArquivo(faixa, i = 0) {
 
   fetch(url, { method: "HEAD" })
     .then((r) => {
+      // O tipo de conteúdo separa um áudio real de uma página de erro
+      // que o servidor devolva no lugar do arquivo.
       const tipo = r.headers.get("content-type") || "";
       if (r.ok && !tipo.includes("text/html")) {
         faixa.achou = true;
@@ -81,12 +87,12 @@ function montarAudio(faixa, url) {
   audio.src = url;
   audio.loop = true;
   audio.volume = faixa.volume;
-  audio.preload = "none";     // só baixa quando alguém aperta play
+  audio.preload = "auto";     // deixa pronto para trocar sem atraso
   faixa.audio = audio;
 
   audio.addEventListener("error", () => {
     faixa.achou = false;
-    if (faixa.audio) faixa.audio.pause();
+    audio.pause();
     atualizarBotoes();
   });
 
@@ -104,30 +110,41 @@ function faixaDaTelaAtual() {
   ) || null;
 }
 
-/* ---------- 4. LIGAR A MÚSICA À TELA ---------- */
+/* ---------- 4. TOCAR E PARAR ---------- */
 
+/* tocar() devolve true quando o áudio está de fato rodando. Se o
+   navegador bloquear, devolve false em vez de falhar em silêncio. */
+function tocar(faixa) {
+  if (!faixa.audio) return Promise.resolve(false);
+  if (!faixa.audio.paused) return Promise.resolve(true);
+
+  return faixa.audio.play().then(() => true).catch(() => false);
+}
+
+/* ---------- 5. LIGAR A MÚSICA À TELA ---------- */
+
+/* A troca de faixa precisa ser explícita: para TODAS as faixas que não
+   são as da tela atual, e só então toca a pedida. Sem isso, a faixa
+   anterior continua soando por cima da nova. */
 function sincronizar() {
   const pedida = faixaDaTelaAtual();
 
   FAIXAS.forEach((f) => {
-    if (!f.audio) return;
-
-    if (f === pedida && f.ligada) {
-      // É a faixa desta tela e o usuário quer som: toca.
-      f.audio.play().catch(() => {});
-    } else if (!f.audio.paused) {
-      // Não é a faixa desta tela (ou está desligada): para sem zerar,
-      // para retomar do mesmo ponto se o usuário voltar.
-      f.audio.pause();
-    }
+    if (!f.audio || f === pedida) return;
+    if (!f.audio.paused) f.audio.pause();
   });
 
-  atualizarBotoes();
+  if (!pedida || !pedida.audio) { atualizarBotoes(); return; }
+
+  if (houveGesto && pedida.ligada) {
+    tocar(pedida).then(atualizarBotoes);
+  } else {
+    atualizarBotoes();
+  }
 }
 
-/* ---------- 5. O BOTÃO ---------- */
-/* Um único botão, que se refere sempre à faixa da tela atual. Assim
-   não há dois controles na tela ao mesmo tempo. */
+/* ---------- 6. O BOTÃO ---------- */
+/* Um único botão, que se refere sempre à faixa da tela atual. */
 
 function atualizarBotoes() {
   const box = document.getElementById("musica");
@@ -135,7 +152,6 @@ function atualizarBotoes() {
 
   const faixa = faixaDaTelaAtual();
 
-  // Sem faixa para esta tela, ou sem arquivo: o botão não aparece.
   if (!faixa || !faixa.achou || !faixa.audio) {
     box.hidden = true;
     return;
@@ -161,19 +177,22 @@ function alternarMusica() {
   faixa.ligada = !faixa.ligada;
 
   if (faixa.ligada) {
-    faixa.audio.play()
-      .then(atualizarBotoes)
-      .catch(() => {
+    // O clique é um gesto: a partir daqui o navegador sempre permite.
+    houveGesto = true;
+    tocar(faixa).then((ok) => {
+      if (!ok) {
         const r = document.getElementById("musica-rotulo");
         if (r) r.textContent = "Não foi possível tocar";
-      });
+      }
+      atualizarBotoes();
+    });
   } else {
     faixa.audio.pause();
     atualizarBotoes();
   }
 }
 
-/* ---------- 6. INICIALIZAÇÃO ---------- */
+/* ---------- 7. INICIALIZAÇÃO ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
   FAIXAS.forEach((f) => procurarArquivo(f));
@@ -183,8 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* O app troca de tela pelo show(). Em vez de observar mudanças de
      classe — o que disparava no meio da transição e atropelava a
-     troca — perguntamos de tempos em tempos qual tela está ativa,
-     e só agimos quando isso muda de verdade. */
+     troca — perguntamos de tempos em tempos qual tela está ativa. */
   let anterior = null;
 
   setInterval(() => {
@@ -195,5 +213,5 @@ document.addEventListener("DOMContentLoaded", () => {
       anterior = chave;
       sincronizar();
     }
-  }, 300);
+  }, 250);
 });
