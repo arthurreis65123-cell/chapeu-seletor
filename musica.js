@@ -135,17 +135,33 @@ function sincronizarMusicaComTela() {
   if (window.pintarMusica) window.pintarMusica();
 }
 
+/* Chamado pelo cerimonia.js quando a tela da varinha entra. */
+window.aoEntrarNaCerimonia = function () {
+  sincronizarMusicaComTela();
+};
+
 /* ---------- 4. INICIALIZAÇÃO ---------- */
 
+/* O app.js troca de tela pelo show(). Em vez de observar mudanças de
+   classe — o que disparava o observador no meio da troca e atropelava
+   a transição, deixando a tela da cerimônia sem .screen--active e
+   fazendo o botão "não ir" — o musica.js apenas pergunta à tela, de
+   tempos em tempos, se ela é uma das que tocam trilha. Simples, sem
+   laço de eventos. */
 document.addEventListener("DOMContentLoaded", () => {
   procurarTrilha();
 
-  // Troca de tela: o app marca .screen--active, então observamos isso.
-  const app = document.querySelector("main.app") || document.body;
-  const observador = new MutationObserver(sincronizarMusicaComTela);
-  observador.observe(app, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["class"]
-  });
+  let telaAnterior = null;
+
+  setInterval(() => {
+    const atual = TELAS_COM_MUSICA.find((id) => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains("screen--active");
+    }) || null;
+
+    if (atual !== telaAnterior) {
+      telaAnterior = atual;
+      sincronizarMusicaComTela();
+    }
+  }, 300);
 });
