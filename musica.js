@@ -1,40 +1,42 @@
 /* ============================================================
-   Chapéu Seletor — Música de fundo
+   Chapéu Seletor — Música da Cerimônia da Varinha
    ------------------------------------------------------------
-   A trilha sonora toca de fundo, baixinho, e é opcional: só começa
-   quando o usuário aperta o botão de play. Navegadores bloqueiam
-   áudio automático, e forçar som em quem não pediu é ruim por
-   outros motivos também.
+   A trilha toca SÓ na tela da Cerimônia da Varinha — a loja do
+   Olivaras e a varinha entregue. No Chapéu (início, quiz e
+   resultado) o site fica em silêncio.
 
-   COMO COLOCAR SUA MÚSICA AQUI
-   ----------------------------
-   1. Renomeie o arquivo para `trilha.mp3`.
-   2. Suba ele na raiz do repositório, junto do index.html.
-   3. Pronto — este player encontra o arquivo sozinho.
+   O áudio é opcional e começa pausado: navegadores bloqueiam som
+   automático, e impor música a quem não pediu é ruim por outros
+   motivos também. O botão só aparece quando o arquivo existe.
+
+   COMO TROCAR A MÚSICA
+   --------------------
+   Suba outro arquivo com o nome `trilha.mp3` na raiz do
+   repositório, por cima do atual. O Git guarda o antigo.
 
    Formatos aceitos, na ordem em que são procurados:
      trilha.mp3 → trilha.m4a → trilha.ogg → trilha.wav
-   Se o arquivo não existir, o botão simplesmente não aparece.
    ============================================================ */
 
 const TRILHA_CANDIDATOS = [
   "trilha.mp3",
   "trilha.m4a",
   "trilha.ogg",
-  "trilha.wav",
-  "Hedwigs-Theme.mp3",
-  "harry-potter.mp3"
+  "trilha.wav"
 ];
+
+/* Telas em que a trilha é permitida. A música começa ao entrar numa
+   delas e para ao sair — nada toca durante o Chapéu. */
+const TELAS_COM_MUSICA = ["screen-wand", "screen-wand-result"];
 
 const musica = {
   audio: null,
   achou: false,
-  tentando: false
+  volumeAlvo: 0.18,
+  ligada: true          // preferência do usuário, sobrevive à navegação
 };
 
 /* ---------- 1. PROCURA O ARQUIVO ---------- */
-
-let musicaUrl = null;
 
 function procurarTrilha(i = 0) {
   if (i >= TRILHA_CANDIDATOS.length) {
@@ -50,7 +52,6 @@ function procurarTrilha(i = 0) {
       // conteúdo separa um áudio real de uma página de erro.
       const tipo = r.headers.get("content-type") || "";
       if (r.ok && !tipo.includes("text/html")) {
-        musicaUrl = url;
         musica.achou = true;
         montarPlayer(url);
       } else {
@@ -66,12 +67,10 @@ function montarPlayer(url) {
   const box = document.getElementById("musica");
   if (!box) return;
 
-  box.hidden = false;
-
   const audio = new Audio();
   audio.src = url;
   audio.loop = true;
-  audio.volume = 0.18;      // fundo discreto, não trilha de cinema
+  audio.volume = musica.volumeAlvo;
   audio.preload = "none";
   musica.audio = audio;
 
@@ -79,30 +78,74 @@ function montarPlayer(url) {
   const icone = document.getElementById("musica-icone");
   const rotulo = document.getElementById("musica-rotulo");
 
-  function pintarTocando(tocando) {
+  window.pintarMusica = function () {
+    const tocando = !audio.paused;
     icone.textContent = tocando ? "❚❚" : "▶";
     rotulo.textContent = tocando ? "Pausar música" : "Tocar música";
     btn.setAttribute("aria-pressed", String(tocando));
     btn.classList.toggle("musica-btn--on", tocando);
-  }
+  };
 
   btn.addEventListener("click", () => {
-    if (audio.paused) {
+    musica.ligada = !musica.ligada;
+
+    if (musica.ligada && telaAtualTemMusica()) {
       audio.play()
-        .then(() => pintarTocando(true))
+        .then(() => window.pintarMusica())
         .catch(() => { rotulo.textContent = "Não foi possível tocar"; });
     } else {
       audio.pause();
-      pintarTocando(false);
+      window.pintarMusica();
     }
   });
 
   // Se o arquivo existir mas estiver corrompido, esconde o player.
   audio.addEventListener("error", () => { box.hidden = true; });
 
-  pintarTocando(false);
+  sincronizarMusicaComTela();
 }
 
-/* ---------- 3. INICIALIZAÇÃO ---------- */
+/* ---------- 3. LIGA A MÚSICA À TELA ATUAL ---------- */
 
-document.addEventListener("DOMContentLoaded", procurarTrilha);
+function telaAtualTemMusica() {
+  return TELAS_COM_MUSICA.some((id) => {
+    const el = document.getElementById(id);
+    return el && el.classList.contains("screen--active");
+  });
+}
+
+function sincronizarMusicaComTela() {
+  const box = document.getElementById("musica");
+  if (!box || !musica.achou) return;
+
+  const permitida = telaAtualTemMusica();
+
+  // O botão só existe na cerimônia — no Chapéu o site fica em silêncio.
+  box.hidden = !permitida;
+
+  if (!musica.audio) return;
+
+  if (permitida && musica.ligada) {
+    musica.audio.play().then(window.pintarMusica).catch(() => {});
+  } else if (!permitida) {
+    // Saiu da cerimônia: para a música onde está, sem zerar o tempo.
+    musica.audio.pause();
+  }
+
+  if (window.pintarMusica) window.pintarMusica();
+}
+
+/* ---------- 4. INICIALIZAÇÃO ---------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+  procurarTrilha();
+
+  // Troca de tela: o app marca .screen--active, então observamos isso.
+  const app = document.querySelector("main.app") || document.body;
+  const observador = new MutationObserver(sincronizarMusicaComTela);
+  observador.observe(app, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+});
