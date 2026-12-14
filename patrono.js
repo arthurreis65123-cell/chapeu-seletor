@@ -1,73 +1,93 @@
 /* ============================================================
-   Chapéu Seletor — A Sala Precisa: o Patrono
+   Chapéu Seletor — A Sala Precisa: os Patronos
    ------------------------------------------------------------
-   Terceira camada do site. Depois da varinha, o usuário entra no
-   castelo, responde três perguntas sobre o que sustenta alguém
-   num momento ruim, e conjura o Patrono.
+   Dezesseis Patronos, os que aparecem nos livros e nos filmes,
+   mais os que combinam com o tom da história.
 
-   O sorteio é um gacha, mas não é cego: cada resposta muda o peso
-   das famílias de Patronos. Quem responde "proteger" tem mais
-   chance de Cervo e Lobo; quem responde "lembrar" tem mais chance
-   de Lontra e Lebre. Os lendários continuam raros para todos.
+   O sorteio é um gacha, mas não é cego: cada resposta soma 0.6 ao
+   multiplicador da família que ela indica —
 
-   Nada aqui inventa números: a probabilidade de cada Patrono sai
-   do peso final dividido pela soma dos pesos, e é essa conta que
-   aparece na tela.
+     proteger  → a lembrança é uma pessoa que você defende
+     lembrar   → a lembrança é um lugar, um dia, uma coisa simples
+     renascer  → a lembrança é ter atravessado algo e continuado
+
+   Os lendários (Cervo, Fênix, Grifo) têm peso 1 e continuam raros
+   mesmo para quem responde tudo na família deles. As probabilidades
+   que aparecem na tela saem daqui — peso final sobre a soma —, sem
+   nenhum número decorativo.
    ============================================================ */
 
-/* ---------- 1. OS PATRONOS ---------- */
-
+/* raridade: lendario (peso 1) · raro (peso 4) · comum (peso 11) */
 const PATRONOS = [
-  { id: "cervo",    nome: "Cervo",    raridade: "lendario", peso: 2,
+  /* ---------- LENDÁRIOS ---------- */
+  { id: "cervo", nome: "Cervo", raridade: "lendario", peso: 1,
     familia: "proteger", emoji: "🦌",
-    desc: "O Patrono mais raro que existe, e o mais difícil de conjurar — exige uma lembrança feliz grande o bastante para apagar tudo o resto. Aparece grande, de galhada erguida, e caminha à frente de quem o chamou." },
+    desc: "O Patrono mais raro que existe, e o mais difícil de conjurar — exige uma lembrança feliz grande o bastante para apagar tudo o resto. Aparece de galhada erguida e caminha à frente de quem o chamou." },
 
-  { id: "fenix",    nome: "Fênix",    raridade: "lendario", peso: 2,
+  { id: "fenix", nome: "Fênix", raridade: "lendario", peso: 1,
     familia: "renascer", emoji: "🔥",
-    desc: "Dizem que só aparece para quem já perdeu algo e continuou andando. A luz do Patrono-Fênix queima fria e não se apaga até a última sombra sair do lugar." },
+    desc: "Só aparece para quem já perdeu algo e continuou andando. A luz do Patrono-Fênix queima fria e não se apaga até a última sombra sair do lugar." },
 
-  { id: "lontra",   nome: "Lontra",   raridade: "raro", peso: 5,
+  { id: "grifo", nome: "Grifo", raridade: "lendario", peso: 1,
+    familia: "proteger", emoji: "🦅",
+    desc: "Metade águia, metade leão — um Patrono que quase ninguém consegue sustentar por mais de alguns segundos. Exige de quem o conjura a mesma coisa que exige a criatura: que não recue." },
+
+  /* ---------- RAROS ---------- */
+  { id: "lontra", nome: "Lontra", raridade: "raro", peso: 4,
     familia: "lembrar", emoji: "🦦",
     desc: "Ágil e brincalhona, atravessa a escuridão sem medo e sem cerimônia. Costuma acompanhar quem se apoia em lembranças simples — as pequenas, não as grandes." },
 
-  { id: "lobo",     nome: "Lobo",     raridade: "raro", peso: 5,
+  { id: "lobo", nome: "Lobo", raridade: "raro", peso: 4,
     familia: "proteger", emoji: "🐺",
     desc: "Não anda sozinho: onde há um Patrono-Lobo, há sempre a sensação de que vem outro atrás. Fica entre você e o que assusta, e não recua para nenhum dos dois lados." },
 
-  { id: "aguia",    nome: "Águia",    raridade: "raro", peso: 5,
-    familia: "lembrar", emoji: "🦅",
-    desc: "Sobe alto e volta quando precisa. A águia aparece para quem encontra força em lembrar de um lugar, não de uma pessoa — uma vista, uma casa, um céu aberto." },
-
-  { id: "urso",     nome: "Urso",     raridade: "raro", peso: 5,
+  { id: "urso", nome: "Urso", raridade: "raro", peso: 4,
     familia: "proteger", emoji: "🐻",
     desc: "Poucos conseguem conjurar um Patrono deste tamanho. O urso não corre atrás de nada: espera que chegue perto, e então acaba." },
 
-  { id: "tubarao",  nome: "Tubarão",  raridade: "raro", peso: 5,
+  { id: "tubarao", nome: "Tubarão", raridade: "raro", peso: 4,
     familia: "renascer", emoji: "🦈",
     desc: "Um Patrono que nada e nunca para de nadar. Aparece para quem encontrou a memória feliz num momento de movimento — não de repouso." },
 
-  { id: "lebre",    nome: "Lebre",    raridade: "comum", peso: 14,
-    familia: "lembrar", emoji: "🐇",
-    desc: "Rápida, inquieta e mais difícil de acertar do que parece. Um Patrono que prefere cansar o inimigo a enfrentá-lo de frente." },
-
-  { id: "garca",    nome: "Garça",    raridade: "comum", peso: 14,
-    familia: "renascer", emoji: "🕊️",
-    desc: "Fica parada na água rasa, imóvel, até que não haja mais nada a esperar. É o Patrono de quem aprendeu que paciência também é defesa." },
-
-  { id: "cavalo",   nome: "Cavalo",   raridade: "comum", peso: 14,
+  { id: "cavalo", nome: "Cavalo", raridade: "raro", peso: 4,
     familia: "proteger", emoji: "🐎",
     desc: "Grande, mudo e teimoso. Não faz nada de bonito — apenas fica ali, entre você e o que vem, e não se move." },
 
-  { id: "raposa",   nome: "Raposa",   raridade: "comum", peso: 14,
+  { id: "cachorro", nome: "Cachorro", raridade: "raro", peso: 4,
+    familia: "lembrar", emoji: "🐕",
+    desc: "O Patrono mais fácil de conjurar sem querer, porque a lembrança que o chama costuma ser doméstica. Fica perto, olha para trás com frequência, e não larga o passo de quem segue." },
+
+  /* ---------- COMUNS ---------- */
+  { id: "gato", nome: "Gato", raridade: "comum", peso: 11,
+    familia: "renascer", emoji: "🐈",
+    desc: "Não aparece quando chamado e some quando você se acostuma. Um Patrono que ensina a mesma coisa que a paciência: estar presente não é o mesmo que estar disponível." },
+
+  { id: "lebre", nome: "Lebre", raridade: "comum", peso: 11,
+    familia: "lembrar", emoji: "🐇",
+    desc: "Rápida, inquieta e mais difícil de acertar do que parece. Um Patrono que prefere cansar o inimigo a enfrentá-lo de frente." },
+
+  { id: "raposa", nome: "Raposa", raridade: "comum", peso: 11,
     familia: "lembrar", emoji: "🦊",
     desc: "Aparece de lado, olha por cima do ombro e desaparece rua abaixo. O Patrono de quem pensa rápido e prefere não ser visto pensando." },
 
-  { id: "coruja",   nome: "Coruja",   raridade: "comum", peso: 14,
+  { id: "garca", nome: "Garça", raridade: "comum", peso: 11,
+    familia: "renascer", emoji: "🕊️",
+    desc: "Fica parada na água rasa, imóvel, até que não haja mais nada a esperar. É o Patrono de quem aprendeu que paciência também é defesa." },
+
+  { id: "coruja", nome: "Coruja", raridade: "comum", peso: 11,
     familia: "lembrar", emoji: "🦉",
-    desc: "Voa baixo e em silêncio, e sempre parece saber para onde vai. Costuma acompanhar quem se acalma lembrando de recados, cartas e gente que escreve de volta." }
+    desc: "Voa baixo e em silêncio, e sempre parece saber para onde vai. Costuma acompanhar quem se acalma lembrando de recados, cartas e gente que escreve de volta." },
+
+  { id: "aguia", nome: "Águia", raridade: "comum", peso: 11,
+    familia: "lembrar", emoji: "🦅",
+    desc: "Sobe alto e volta quando precisa. A águia aparece para quem encontra força em lembrar de um lugar, não de uma pessoa — uma vista, uma casa, um céu aberto." },
+
+  { id: "rato", nome: "Rato", raridade: "comum", peso: 11,
+    familia: "renascer", emoji: "🐀",
+    desc: "Pequeno, teimoso e impossível de ignorar depois que aparece. O Patrono de quem encontrou a alegria onde ninguém procurava — e não pede desculpas por isso." }
 ];
 
-/* ---------- 2. AS PERGUNTAS ---------- */
+/* ---------- AS PERGUNTAS ---------- */
 
 const PERGUNTAS_PATRONO = [
   {
@@ -99,7 +119,7 @@ const PERGUNTAS_PATRONO = [
   }
 ];
 
-/* ---------- 3. ESTADO ---------- */
+/* ---------- ESTADO ---------- */
 
 const gacha = {
   respostas: {},
@@ -109,10 +129,7 @@ const gacha = {
   ultimo: null
 };
 
-/* ---------- 4. PESO POR FAMÍLIA ---------- */
-/* A resposta vale um multiplicador, não um ponto. Assim um Patrono
-   raro nunca fica fácil: ele só sai mais provável dentro da própria
-   faixa de raridade. */
+/* ---------- PESO POR FAMÍLIA ---------- */
 
 function multiplicadores() {
   const m = { proteger: 1, lembrar: 1, renascer: 1 };
@@ -124,7 +141,7 @@ function multiplicadores() {
   return m;
 }
 
-/* ---------- 5. AS PROBABILIDADES ---------- */
+/* ---------- AS PROBABILIDADES ---------- */
 
 function calcularPesos() {
   const m = multiplicadores();
@@ -138,10 +155,10 @@ function calcularPesos() {
 
   return lista
     .map((p) => ({ ...p, chance: p.pesoFinal / soma }))
-    .sort((a, b) => b.chance - a.chance);
+    .sort((a, b) => b.pesoFinal - a.pesoFinal);
 }
 
-/* ---------- 6. O SORTEIO ---------- */
+/* ---------- O SORTEIO ---------- */
 
 function sortear() {
   const lista = calcularPesos();
@@ -157,7 +174,7 @@ function sortear() {
   return lista[lista.length - 1];   // proteção contra erro de ponto flutuante
 }
 
-/* ---------- 7. RÓTULO DA RARIDADE ---------- */
+/* ---------- RÓTULO DA RARIDADE ---------- */
 
 const ROTULO_RARIDADE = {
   lendario: "Lendário",
