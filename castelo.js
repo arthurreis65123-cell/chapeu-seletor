@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Liga a interface ao sorteio de patrono.js. O fluxo é:
 
-     chegada ao castelo → três perguntas → roleta (gacha)
+     chegada ao castelo → três perguntas → roleta → revelação
 
    A roleta mostra as dezesseis artes passando e desacelerando até
    parar no Patrono sorteado. O sorteio acontece antes da animação:
@@ -183,11 +183,6 @@ function atualizarBotaoConjurar() {
 }
 
 /* ---------- 4b. A ROLETA ---------- */
-/* As dezesseis artes passam pela janela, aceleram e depois desaceleram
-   até parar no Patrono sorteado. O sorteio acontece ANTES da animação
-   começar — a animação só encena o resultado, em vez de decidir. Assim
-   o que aparece no fim é sempre o que foi sorteado, e não um número
-   que depende de onde a roleta parou. */
 
 let roletaTimer = null;
 
@@ -224,13 +219,10 @@ function girarRoleta(sorteado) {
       PATRONOS[i % PATRONOS.length].id === sorteado.id
     );
 
-    // Deslocamento para deixar o sorteado no centro da janela.
     const largura = artes[0].getBoundingClientRect().width || 84;
     const passo = largura + 8;
     const centro = janela.getBoundingClientRect().width / 2;
     const parada = -(alvo * passo) - largura / 2 + centro;
-
-    // Voltas completas antes de parar — dá a sensação de giro longo.
     const voltas = 3 * passo * PATRONOS.length;
 
     trilho.style.transition = "none";
@@ -282,7 +274,6 @@ function mostrarPatrono(p) {
   cel("patrono-eyebrow").textContent = "Seu Patrono";
   cel("patrono-nome").textContent = p.nome;
 
-  // A arte do Patrono sorteado.
   const arte = cel("patrono-arte");
   arte.hidden = false;
   arte.alt = "Patrono: " + p.nome;
@@ -299,8 +290,21 @@ function mostrarPatrono(p) {
   const cor = p.raridade === "lendario" ? "#e3b23c"
             : p.raridade === "raro" ? "#9ec4f0"
             : "#b9ae94";
-  cel("patrono-resultado").style.color = cor;
-  cel("patrono-resultado").hidden = false;
+
+  const painel = cel("patrono-resultado");
+  painel.style.color = cor;
+  painel.hidden = false;
+
+  // A revelação: reinicia a animação a cada tentativa, para a segunda
+  // e a terceira não aparecerem já prontas na tela.
+  painel.classList.remove("patrono-revelado", "patrono-revelado--lendario");
+  void painel.offsetWidth;
+  painel.classList.add("patrono-revelado");
+
+  // Os lendários ganham um clarão dourado a mais ao aparecer.
+  if (p.raridade === "lendario") {
+    painel.classList.add("patrono-revelado--lendario");
+  }
 
   cel("patrono-chance-obtida").textContent =
     `Chance desta tentativa: ${(p.chance * 100).toFixed(1)}%`;
@@ -330,7 +334,9 @@ function refazerPatrono() {
   gacha.tentativas = 3;
   gacha.sorteados = [];
 
-  cel("patrono-resultado").hidden = true;
+  const painel = cel("patrono-resultado");
+  painel.hidden = true;
+  painel.classList.remove("patrono-revelado", "patrono-revelado--lendario");
   cel("patrono-historico").hidden = true;
 
   mostrarCena("chegada");
@@ -355,8 +361,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-/* A casa vem do Chapéu, via tally() do app.js — com proteção caso
-   esse arquivo não esteja disponível por algum motivo. */
 function casaDoChapeu_() {
   if (typeof tally === "function") {
     try { return tally().ranked[0].id; } catch (e) { /* padrão abaixo */ }
