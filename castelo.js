@@ -3,11 +3,11 @@
    ------------------------------------------------------------
    Liga a interface ao sorteio de patrono.js. O fluxo é:
 
-     chegada ao castelo → três perguntas → conjurar (gacha)
+     chegada ao castelo → três perguntas → roleta (gacha)
 
-   O gacha mostra as chances reais antes do sorteio, e elas mudam
-   conforme as respostas. Três tentativas: cada uma consome uma, e
-   todas ficam registradas no histórico.
+   A roleta mostra as dezesseis artes passando e desacelerando até
+   parar no Patrono sorteado. O sorteio acontece antes da animação:
+   ela encena o resultado, não o decide.
    ============================================================ */
 
 const castelo = {
@@ -138,8 +138,8 @@ function irParaGacha() {
   atualizarBotaoConjurar();
 }
 
-/* Desenha a lista de chances reais. Os doze patronos aparecem, com o
-   percentual que a conta devolveu — nada aqui é número inventado. */
+/* Desenha a lista de chances reais. Os dezesseis patronos aparecem,
+   com o percentual que a conta devolveu — nada aqui é inventado. */
 function renderChances() {
   const box = cel("chances");
   box.innerHTML = "";
@@ -153,7 +153,8 @@ function renderChances() {
     row.innerHTML = `
       <div class="chance__topo">
         <span class="chance__nome">
-          ${p.emoji} ${p.nome}
+          <img class="chance__arte" src="patrono-${p.id}.png" alt="" loading="lazy">
+          ${p.nome}
           <span class="raridade raridade--${p.raridade}">${ROTULO_RARIDADE[p.raridade]}</span>
         </span>
         <span class="chance__pct">${(p.chance * 100).toFixed(1)}%</span>
@@ -181,6 +182,77 @@ function atualizarBotaoConjurar() {
   btn.textContent = gacha.tentativas <= 0 ? "Tentativas esgotadas" : "Expecto Patronum";
 }
 
+/* ---------- 4b. A ROLETA ---------- */
+/* As dezesseis artes passam pela janela, aceleram e depois desaceleram
+   até parar no Patrono sorteado. O sorteio acontece ANTES da animação
+   começar — a animação só encena o resultado, em vez de decidir. Assim
+   o que aparece no fim é sempre o que foi sorteado, e não um número
+   que depende de onde a roleta parou. */
+
+let roletaTimer = null;
+
+function montarRoleta() {
+  const trilho = cel("roleta-trilho");
+  if (!trilho || trilho.childElementCount) return;
+
+  // Repete a lista três vezes para o giro não ter fim visível.
+  for (let volta = 0; volta < 3; volta++) {
+    PATRONOS.forEach((p) => {
+      const img = document.createElement("img");
+      img.src = "patrono-" + p.id + ".png";
+      img.alt = "";
+      img.className = "roleta__arte";
+      trilho.appendChild(img);
+    });
+  }
+}
+
+function girarRoleta(sorteado) {
+  return new Promise((resolve) => {
+    montarRoleta();
+
+    const trilho = cel("roleta-trilho");
+    const janela = cel("roleta");
+    if (!trilho || !janela) { resolve(); return; }
+
+    janela.hidden = false;
+    janela.classList.remove("roleta--parada", "roleta--premiada");
+    void janela.offsetWidth;
+
+    const artes = Array.from(trilho.children);
+    const alvo = artes.findIndex((_, i) =>
+      PATRONOS[i % PATRONOS.length].id === sorteado.id
+    );
+
+    // Deslocamento para deixar o sorteado no centro da janela.
+    const largura = artes[0].getBoundingClientRect().width || 84;
+    const passo = largura + 8;
+    const centro = janela.getBoundingClientRect().width / 2;
+    const parada = -(alvo * passo) - largura / 2 + centro;
+
+    // Voltas completas antes de parar — dá a sensação de giro longo.
+    const voltas = 3 * passo * PATRONOS.length;
+
+    trilho.style.transition = "none";
+    trilho.style.transform = "translateX(" + (-parada + voltas) + "px)";
+    void trilho.offsetWidth;
+
+    trilho.style.transition = "transform 4.4s cubic-bezier(.12, .72, .12, 1)";
+    trilho.style.transform = "translateX(" + parada + "px)";
+
+    clearTimeout(roletaTimer);
+    roletaTimer = setTimeout(() => {
+      janela.classList.add("roleta--parada");
+      setTimeout(() => {
+        janela.classList.add("roleta--premiada");
+        setTimeout(resolve, 520);
+      }, 320);
+    }, 4400);
+  });
+}
+
+/* ---------- 4c. CONJURAR ---------- */
+
 function conjurar() {
   if (castelo.sorteando || gacha.tentativas <= 0) return;
 
@@ -188,16 +260,10 @@ function conjurar() {
   gacha.tentativas -= 1;
   atualizarBotaoConjurar();
 
-  const efeito = cel("expecto");
+  // O sorteio decide primeiro; a roleta só mostra o que saiu.
+  const p = sortear();
 
-  // A explosão de luz cobre a tela enquanto o sorteio acontece.
-  efeito.hidden = false;
-  efeito.classList.remove("expecto");
-  void efeito.offsetWidth;
-  efeito.classList.add("expecto");
-
-  setTimeout(() => {
-    const p = sortear();
+  girarRoleta(p).then(() => {
     gacha.sorteados.push(p);
     gacha.ultimo = p;
 
@@ -205,17 +271,23 @@ function conjurar() {
     renderHistorico();
     atualizarBotaoConjurar();
 
-    efeito.hidden = true;
+    cel("roleta").hidden = true;
     castelo.sorteando = false;
-  }, 900);
+  });
 }
 
 /* ---------- 5. O RESULTADO ---------- */
 
 function mostrarPatrono(p) {
   cel("patrono-eyebrow").textContent = "Seu Patrono";
-  cel("patrono-emoji").textContent = p.emoji;
   cel("patrono-nome").textContent = p.nome;
+
+  // A arte do Patrono sorteado.
+  const arte = cel("patrono-arte");
+  arte.hidden = false;
+  arte.alt = "Patrono: " + p.nome;
+  arte.src = "patrono-" + p.id + ".png";
+  arte.onerror = () => { arte.hidden = true; };
 
   const selo = cel("patrono-selo");
   selo.textContent = ROTULO_RARIDADE[p.raridade];
@@ -242,7 +314,7 @@ function renderHistorico() {
     const row = document.createElement("div");
     row.className = "historico-linha";
     row.innerHTML = `
-      <span>${p.emoji} ${p.nome}</span>
+      <span><img class="historico-linha__arte" src="patrono-${p.id}.png" alt="" loading="lazy">${p.nome}</span>
       <span class="historico-linha__nota">${ROTULO_RARIDADE[p.raridade]} · tentativa ${i + 1}</span>`;
     box.appendChild(row);
   });
