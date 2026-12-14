@@ -153,7 +153,7 @@ function renderChances() {
     row.innerHTML = `
       <div class="chance__topo">
         <span class="chance__nome">
-          <img class="chance__arte" src="patrono-${p.id}.png" alt="" loading="lazy">
+          <img class="chance__arte" src="${p.arte}" alt="" loading="lazy">
           ${p.nome}
           <span class="raridade raridade--${p.raridade}">${ROTULO_RARIDADE[p.raridade]}</span>
         </span>
@@ -199,7 +199,7 @@ function montarRoleta() {
   for (let volta = 0; volta < 3; volta++) {
     PATRONOS.forEach((p) => {
       const img = document.createElement("img");
-      img.src = "patrono-" + p.id + ".png";
+      img.src = p.arte;
       img.alt = "";
       img.className = "roleta__arte";
       trilho.appendChild(img);
@@ -286,7 +286,7 @@ function mostrarPatrono(p) {
   const arte = cel("patrono-arte");
   arte.hidden = false;
   arte.alt = "Patrono: " + p.nome;
-  arte.src = "patrono-" + p.id + ".png";
+  arte.src = p.arte;
   arte.onerror = () => { arte.hidden = true; };
 
   const selo = cel("patrono-selo");
@@ -314,7 +314,7 @@ function renderHistorico() {
     const row = document.createElement("div");
     row.className = "historico-linha";
     row.innerHTML = `
-      <span><img class="historico-linha__arte" src="patrono-${p.id}.png" alt="" loading="lazy">${p.nome}</span>
+      <span><img class="historico-linha__arte" src="${p.arte}" alt="" loading="lazy">${p.nome}</span>
       <span class="historico-linha__nota">${ROTULO_RARIDADE[p.raridade]} · tentativa ${i + 1}</span>`;
     box.appendChild(row);
   });
