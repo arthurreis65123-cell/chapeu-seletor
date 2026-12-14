@@ -1,13 +1,14 @@
 /* ============================================================
-   Chapéu Seletor — Trilha sonora em duas faixas
+   Chapéu Seletor — Trilha sonora em três faixas
    ------------------------------------------------------------
-   Duas músicas diferentes, uma para cada metade do site:
+   Uma música para cada ambiente do site:
 
      Chapéu Seletor (início, quiz, resultado)  → trilha-chapeu.mp3
-     Cerimônia da Varinha + Sala Precisa       → trilha.mp3
+     Cerimônia da Varinha                      → trilha.mp3
+     Sala Precisa (o Patrono)                  → trilha-castelo.mp3
 
-   Cada faixa só toca nas suas telas. Ao trocar de metade, a música
-   da outra para e a nova começa do ponto onde ficou.
+   Cada faixa só toca nas suas telas. Ao trocar de ambiente, a música
+   anterior para e a nova começa do ponto onde ficou.
 
    O áudio começa pausado: navegadores bloqueiam som automático, e
    impor música a quem não pediu é ruim por outros motivos também.
@@ -15,9 +16,12 @@
    COMO COLOCAR OU TROCAR AS MÚSICAS
    ---------------------------------
    Suba na raiz do repositório, junto do index.html:
-     trilha-chapeu.mp3  → música do Chapéu
-     trilha.mp3         → música da Varinha e da Sala Precisa
+     trilha-chapeu.mp3   → música do Chapéu
+     trilha.mp3          → música da Cerimônia da Varinha
+     trilha-castelo.mp3  → música da Sala Precisa
    Sobrescrever o arquivo pelo GitHub já basta; o Git guarda o antigo.
+
+   Se uma faixa faltar, as outras continuam funcionando.
 
    Formatos aceitos por faixa, na ordem em que são procurados:
      .mp3 → .m4a → .ogg → .wav
@@ -37,8 +41,18 @@ const FAIXAS = [
   {
     id: "varinha",
     arquivos: ["trilha.mp3", "trilha.m4a", "trilha.ogg", "trilha.wav"],
-    telas: ["screen-wand", "screen-wand-result", "screen-castelo"],
+    telas: ["screen-wand", "screen-wand-result"],
     volume: 0.18,
+    audio: null,
+    achou: false,
+    ligada: true
+  },
+  {
+    id: "castelo",
+    arquivos: ["trilha-castelo.mp3", "trilha-castelo.m4a",
+               "trilha-castelo.ogg", "trilha-castelo.wav"],
+    telas: ["screen-castelo"],
+    volume: 0.17,
     audio: null,
     achou: false,
     ligada: true
