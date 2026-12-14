@@ -1,5 +1,5 @@
 /* ============================================================
-   Chapeu Seletor - Castelo e Sala Precisa (estilos)
+   Chapéu Seletor — Castelo e Sala Precisa (estilos)
    ============================================================ */
 
 /* ============ A TELA DO CASTELO ============ */
@@ -102,7 +102,7 @@
 .raridade--raro { color: #9ec4f0; }
 .raridade--comum { color: var(--ink-dim); }
 
-/* ---- o botao de conjurar ---- */
+/* ---- o botão de conjurar ---- */
 .conjurar {
   display: block;
   width: 100%;
@@ -127,7 +127,7 @@
 .conjurar:disabled { opacity: .4; cursor: not-allowed; }
 .conjurar:focus-visible { outline: 2px solid #9ec4f0; outline-offset: 3px; }
 
-/* ---- a explosao de luz ---- */
+/* ---- a explosão de luz ---- */
 .expecto {
   position: fixed;
   inset: 0;
@@ -197,8 +197,8 @@
   list-style: none;
 }
 .historico > summary::-webkit-details-marker { display: none; }
-.historico > summary::before { content: "\25b8 "; color: var(--ink-dim); }
-.historico[open] > summary::before { content: "\25be "; }
+.historico > summary::before { content: "▸ "; color: var(--ink-dim); }
+.historico[open] > summary::before { content: "▾ "; }
 .historico > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 .historico-linha {
