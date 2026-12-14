@@ -1,24 +1,17 @@
 /* ============================================================
-   Chapéu Seletor — Camada 2: A Cerimônia da Varinha
+   Chapéu Seletor — A Cerimônia da Varinha
    ------------------------------------------------------------
-   Depois do resultado do Chapéu, o olivaras conversa com o
-   usuário, escolhe (ou não) uma varinha e explica o porquê.
+   Depois do resultado do Chapéu, o Olivaras conduz o diálogo na
+   loja dele, no Beco Diagonal: mede o braço, escolhe caixas,
+   comenta o que vê — e decide se alguma varinha é do usuário.
 
-   Acessibilidade incluída:
-   - `data-falas` guarda as frases do diálogo em texto puro, e
-     fica visível no DOM, então leitores de tela e tradutores
-     conseguem ler cada fala do olivaras.
-   - `LIBRAS` descreve os sinais de cada fala em Libras
-     (Língua Brasileira de Sinais), exibidos em um painel que
-     pode ficar aberto junto do diálogo.
-   - Todo o diálogo avança por clique, Enter, Espaço ou toque,
-     nunca só por tempo — quem usa leitor de tela controla o ritmo.
+   A varinha escolhe o bruxo, não o contrário. Por isso é possível
+   sair da loja com uma varinha cedida, sem leitura nenhuma.
    ============================================================ */
 
 /* ---------- 1. AS VARINHAS ---------- */
 
 const WANDS = {
-  // --- Por casa e qualidade dominante ---
   "g-coragem": {
     id: "g-coragem",
     name: "Varinha de Grifinória",
@@ -28,7 +21,6 @@ const WANDS = {
     flex: "Rígida e leal",
     house: "gryffindor",
     motive: "coragem",
-    glyph: "🦁",
     desc: "O carvalho é uma madeira de raiz funda: não dobra fácil, e quando racha, racha por dentro. Combinado com crina de unicórnio — o núcleo mais fiel que existe — dá uma varinha que não hesita. Ela é dada a quem já decidiu que vai tentar, mesmo sem garantia."
   },
   "g-camaradagem": {
@@ -40,7 +32,6 @@ const WANDS = {
     flex: "Flexível",
     house: "gryffindor",
     motive: "camaradagem",
-    glyph: "🦁",
     desc: "O freixo escolhe donos que não se deixam levar — mas abre exceção para quem muda de ideia em nome de um amigo. Esta varinha é mais flexível do que a maioria da casa, porque coragem em grupo quase nunca tem a mesma forma duas vezes."
   },
   "s-ambicao": {
@@ -51,8 +42,7 @@ const WANDS = {
     length: "12,5 polegadas",
     flex: "Pouco flexível",
     house: "slytherin",
-    motive: "ambição",
-    glyph: "🐍",
+    motive: "ambicao",
     desc: "O teixo vive séculos e cresce perto de cemitérios — uma madeira que sabe esperar. Com tendão de dragão, o núcleo mais potente e mais difícil de domar, exige um dono que não se assuste com o poder que pediu. Ela não funciona para quem quer parecer forte; só para quem planeja ser."
   },
   "s-astucia": {
@@ -63,8 +53,7 @@ const WANDS = {
     length: "11,5 polegadas",
     flex: "Rígida",
     house: "slytherin",
-    motive: "astúcia",
-    glyph: "🐍",
+    motive: "astucia",
     desc: "O ébano busca quem tem coragem de ser diferente, e costuma se ligar a donos que não contam tudo o que sabem. Não é uma varinha traiçoeira — é uma varinha discreta, que guarda o que lhe confiam e devolve exatamente o que foi pedido, nada mais."
   },
   "r-sabedoria": {
@@ -76,7 +65,6 @@ const WANDS = {
     flex: "Rígida",
     house: "ravenclaw",
     motive: "sabedoria",
-    glyph: "🦅",
     desc: "A nogueira favorece quem inova, e se recusa a repetir o mesmo feitiço do mesmo jeito só porque deu certo antes. Com crina de unicórnio, mantém a lealdade de um núcleo gentil — mas só se entrega a um dono que trate o conhecimento como trabalho, não como enfeite."
   },
   "r-engenho": {
@@ -88,7 +76,6 @@ const WANDS = {
     flex: "Surpreendentemente flexível",
     house: "ravenclaw",
     motive: "engenho",
-    glyph: "🦅",
     desc: "A cerejeira produz varinhas de poder estranho e às vezes inesperado, e se liga a quem tem um dom que ainda não entende por completo. Quando o dono para de tentar controlar tudo, ela se torna uma das mais precisas que existem."
   },
   "h-lealdade": {
@@ -100,7 +87,6 @@ const WANDS = {
     flex: "Flexível",
     house: "hufflepuff",
     motive: "lealdade",
-    glyph: "🦡",
     desc: "A faia é a madeira de quem tem opiniões firmes e as defende sem levantar a voz. Seu dono costuma ser mais velho do que a idade diz. Esta varinha trabalha devagar e sem falhas — do mesmo jeito que as coisas importantes costumam ser feitas."
   },
   "h-dedicacao": {
@@ -112,11 +98,10 @@ const WANDS = {
     flex: "Flexível",
     house: "hufflepuff",
     motive: "dedicacao",
-    glyph: "🦡",
     desc: "A pereira se doa com generosidade rara e exige de volta a mesma entrega. Trabalha melhor nas mãos de quem faz o que precisa ser feito mesmo quando ninguém está vendo — e devolve ao dono exatamente o esforço que recebeu."
   },
 
-  // --- Varinhas neutras, usadas quando o usuário recusa o teste ---
+  /* --- Varinhas do balcão, para quem recusa a leitura --- */
   "n-neutra": {
     id: "n-neutra",
     name: "Varinha Cedida",
@@ -126,8 +111,7 @@ const WANDS = {
     flex: "Levemente flexível",
     house: null,
     motive: null,
-    glyph: "○",
-    desc: "O salgueiro é uma madeira de cura e de donos inseguros, que escondem bem o próprio talento. O olivaras mantém algumas destas no balcão para quem prefere começar sem ser examinado. Ela não julga e não cobra — mas também não devolve nada além do que foi pedido."
+    desc: "O salgueiro é uma madeira de cura e de donos que escondem bem o próprio talento. O Olivaras mantém algumas destas no balcão para quem prefere começar sem ser examinado. Ela não julga e não cobra — mas também não devolve nada além do que foi pedido."
   },
   "n-item": {
     id: "n-item",
@@ -138,8 +122,7 @@ const WANDS = {
     flex: "Quebrada no meio",
     house: null,
     motive: null,
-    glyph: "○",
-    desc: "O cedro busca donos de lealdade incomum — normalmente quem foi obrigado a ser forte cedo. Esta já chegou partida e o olivaras nunca conseguiu restaurá-la. Ele a mantém na vitrine, à vista, para que ninguém esqueça que uma varinha também se cansa."
+    desc: "O cedro busca donos de lealdade incomum — normalmente quem foi obrigado a ser forte cedo. Esta já chegou partida e o Olivaras nunca conseguiu restaurá-la. Ele a mantém na vitrine, à vista, para que ninguém esqueça que uma varinha também se cansa."
   }
 };
 
@@ -148,7 +131,7 @@ const WANDS = {
 const WAND_QUESTIONS = [
   {
     id: "mote",
-    q: "Antes de escolher, olivaras quer saber: o que te move por dentro?",
+    q: "O que te move por dentro? Pense antes de responder — a varinha vai ouvir de qualquer jeito.",
     options: [
       { t: "A vontade de arriscar, mesmo sabendo que dá errado.", tag: "coragem" },
       { t: "O desejo de chegar aonde ainda ninguém chegou.", tag: "ambicao" },
@@ -158,7 +141,7 @@ const WAND_QUESTIONS = [
   },
   {
     id: "mao",
-    q: "Qual dessas mãos você estende quando alguém está em apuros?",
+    q: "Quando alguém está em apuros, qual mão você estende?",
     options: [
       { t: "A mão fechada, que puxa o outro pra fora antes de pensar.", tag: "coragem" },
       { t: "A mão que planeja — eu salvo, mas escolho o momento.", tag: "astucia" },
@@ -168,7 +151,7 @@ const WAND_QUESTIONS = [
   },
   {
     id: "limite",
-    q: "Uma varinha pode revelar seu dono. Você aceita que eu leia o que você faria nos piores dias?",
+    q: "A varinha pode revelar seu dono. Você aceita que eu leia o que você faria nos piores dias?",
     options: [
       { t: "Aceito. Não tenho nada a esconder de quem vai me acompanhar.", tag: "sim" },
       { t: "Não aceito. Prefiro descobrir isso devagar, sozinho, com o tempo.", tag: "nao" },
@@ -178,143 +161,177 @@ const WAND_QUESTIONS = [
   }
 ];
 
-/* ---------- 3. ESTADO DA CERIMÔNIA ---------- */
+/* ---------- 3. O DIÁLOGO DO OLIVARAS ---------- */
 
-const wandState = {
-  index: 0,
-  answers: {}
+function buildOpening() {
+  return [
+    {
+      fala: "Boa tarde. Não precisa dizer nada — já sei por que você veio. Todos vêm pelo mesmo motivo.",
+      acao: "Um velho magro, de olhos claros e palidez cansada, fecha a fita métrica na sua frente. Ele não sorri, mas também não parece desagradável. Parece ocupado, e você é a interrupção de sempre."
+    },
+    {
+      fala: "Braço esquerdo, por favor. Estendido. Assim.",
+      acao: "Ele mede do ombro à ponta do dedo médio sem pedir licença e anota o número num papel sem olhar para você."
+    },
+    {
+      fala: "Hm. Sim. Sempre achei que você fosse um caso de madeira mais longa.",
+      acao: "Uma dúzia de caixas estreitas se empilha atrás do balcão, sozinhas, sem que ele tenha esticado a mão para nenhuma delas."
+    },
+    {
+      fala: "Vamos às perguntas. Não são minhas — são da madeira. Eu só traduzo.",
+      acao: "Ele empurra a fita métrica para o lado e finalmente levanta os olhos para você. É a primeira vez que ele olha de verdade."
+    }
+  ];
+}
+
+/* Reações do Olivaras a cada resposta, uma fala por vez. */
+const REACOES = {
+  coragem: {
+    fala: "Coragem, então. É a qualidade mais fácil de fingir e a mais difícil de ter. Vamos ver.",
+    acao: "Ele abre a primeira caixa sem pressa, olha o conteúdo e a fecha de novo."
+  },
+  ambicao: {
+    fala: "Ambição. Não se desculpe por isso — eu não vou. É o que enche esta loja de gente interessante.",
+    acao: "Alguma coisa cai no chão lá no fundo do balcão. Ele não se vira para ver."
+  },
+  sabedoria: {
+    fala: "Entender até o fim. Você vai descobrir que isso dói mais do que parece. A madeira gosta, no entanto.",
+    acao: "Ele tira uma caixa alta da prateleira de cima e a apoia no balcão."
+  },
+  lealdade: {
+    fala: "Lealdade. É o traço que menos aparece nos livros e o que mais decide coisas. Boa resposta.",
+    acao: "Ele assente devagar, como se tivesse confirmado algo que já sabia."
+  },
+  astucia: {
+    fala: "Astúcia. Quem te chamar de falsa vai precisar de você na semana seguinte — sempre é assim.",
+    acao: "Ele olha para você de lado, com o que poderia ser aprovação."
+  },
+  engenho: {
+    fala: "Engenho. Você tem um dom que ainda não entendeu — e é exatamente por isso que ele funciona.",
+    acao: "Um dos papéis do balcão levanta sozinho e volta a cair. Ele finge que não viu."
+  },
+  dedicacao: {
+    fala: "Dedicação. Ninguém aplaude esse traço; ele sustenta todos os outros. É uma resposta rara por aqui.",
+    acao: "Ele para por um segundo, antes de continuar medindo."
+  },
+  sim: {
+    fala: "Então me deixe olhar. Não vai doer — mas você pode não gostar do que eu disser.",
+    acao: "Ele se inclina um pouco sobre o balcão e examina você por um tempo mais longo do que seria educado."
+  },
+  nao: {
+    fala: "Não. Certo. Nem todo bruxo quer ser lido, e eu já aprendi a não insistir. Guarde essa vontade.",
+    acao: "Ele recolhe uma caixa pela metade e a devolve à prateleira. Há muitas outras atrás."
+  }
 };
 
-/* ---------- 4. SELETOR DE VARINHA ---------- */
+/* ---------- 4. A ESCOLHA DA VARINHA ---------- */
 
 function chooseWand(charHouse, wandAnswers) {
-  /* Regra 1: recusou a leitura — o olivaras não insiste.
-     A varinha passa a depender de um único fator. */
+  /* Recusou a leitura: o Olivaras não insiste. A varinha vem do
+     balcão, sem nenhuma leitura por trás. */
   if (wandAnswers.limite === "nao") {
-    return wandAnswers.mao === "dedicacao" || wandAnswers.mao === "engenho"
+    return (wandAnswers.mao === "dedicacao" || wandAnswers.mao === "engenho")
       ? WANDS["n-item"]
       : WANDS["n-neutra"];
   }
 
-  const houseMap = {
+  const porCasa = {
     gryffindor: ["g-coragem", "g-camaradagem"],
     slytherin: ["s-ambicao", "s-astucia"],
     ravenclaw: ["r-sabedoria", "r-engenho"],
     hufflepuff: ["h-lealdade", "h-dedicacao"]
   };
 
-  const motiveToKey = {
-    coragem: "g-coragem", camaradagem: "g-camaradagem",
-    ambicao: "s-ambicao", astucia: "s-astucia",
-    sabedoria: "r-sabedoria", engenho: "r-engenho",
-    lealdade: "h-lealdade", dedicacao: "h-dedicacao"
+  const porMotivo = {
+    coragem: "g-coragem",
+    camaradagem: "g-camaradagem",
+    ambicao: "s-ambicao",
+    astucia: "s-astucia",
+    sabedoria: "r-sabedoria",
+    engenho: "r-engenho",
+    lealdade: "h-lealdade",
+    dedicacao: "h-dedicacao"
   };
 
-  /* Regra 2: se o motivo declarado pertence à casa que o Chapéu
-     escolheu, essa varinha é a principal — casamento perfeito. */
-  const primary = motiveToKey[wandAnswers.mote];
-  if (primary && WANDS[primary].house === charHouse) {
-    return WANDS[primary];
+  const principal = porMotivo[wandAnswers.mote];
+  const secundaria = porMotivo[wandAnswers.mao];
+
+  // Motivo declarado bate com a casa do Chapéu: casamento perfeito.
+  if (principal && WANDS[principal].house === charHouse) {
+    return WANDS[principal];
   }
 
-  /* Regra 3: motivo de outra casa, mas a segunda pergunta confirma
-     um traço da casa do Chapéu — a varinha da casa vence. */
-  const secondary = motiveToKey[wandAnswers.mao];
-  if (secondary && WANDS[secondary].house === charHouse) {
-    return WANDS[houseMap[charHouse][1]];
+  // A segunda resposta confirma um traço da casa do Chapéu.
+  if (secundaria && WANDS[secundaria].house === charHouse) {
+    return WANDS[porCasa[charHouse][1]];
   }
 
-  /* Regra 4: motivo e mão apontam para outra casa. Duas leituras
-     possíveis — olivaras oferece a segunda varinha da casa, que é
-     a mais neutra das duas, para não contrariar o declarado. */
-  if (primary) return WANDS[houseMap[charHouse][1]];
-  if (secondary) return WANDS[houseMap[charHouse][1]];
+  // Motivo e mão apontam para outra casa: o Olivaras oferece a
+  // segunda varinha da casa, a mais neutra das duas, sem contrariar
+  // o que o usuário declarou.
+  if (principal || secundaria) {
+    return WANDS[porCasa[charHouse][1]];
+  }
 
-  return WANDS[houseMap[charHouse][0]];
+  return WANDS[porCasa[charHouse][0]];
 }
 
-/* ---------- 5. DIÁLOGO DO OLIVARAS ---------- */
+/* ---------- 5. AS FALAS FINAIS ---------- */
 
-function buildDialogue(wand, accepted) {
-  const lines = [];
+function buildFinalLines(wand, aceitou) {
+  const linhas = [];
 
-  if (!accepted) {
-    lines.push({
-      fala: "Então não. Respeito quem sabe dizer não — a maioria mente e diz que sim.",
-      libras: "MÃO ABERTA À FRENTE, PALMA VIRADA PARA BAIXO, MOVIMENTO LATERAL NEGANDO — depois APONTAR PARA O PRÓPRIO PEITO, DEPOIS PARA O OUTRO, E MÃO ESPALMADA SOBRE O CORAÇÃO",
-      nota: "O olivaras abaixa a varinha sem guardá-la, sinal de que a recusa não o ofendeu."
+  if (!aceitou) {
+    linhas.push({
+      fala: "Você não quis que eu olhasse. Muito bem — uma varinha não precisa de biografia para funcionar.",
+      acao: "Ele devolve as caixas à prateleira sem ordem nenhuma e escolhe uma do fundo do balcão, pelo tato."
     });
-    lines.push({
-      fala: "Toda varinha é feita para ser sua. Se a minha leitura não te serve, esta aqui serve.",
-      libras: "MÃOS JUNTAS SIMULANDO SEGURAR UM OBJETO, MOVIMENTO DE ENTREGA PARA FRENTE, CABEÇA INCLINADA",
-      nota: "Ele empurra uma caixa sem etiqueta pelo balcão. Não pergunta mais nada."
+    linhas.push({
+      fala: "Salgueiro, pelo de unicórnio. Dez polegadas e meia. É mansa, e não faz perguntas.",
+      acao: "Ele estende a varinha sem cerimônia. Não parece desapontado — parece aliviado por terminar mais rápido."
     });
   } else if (wand.motive) {
-    const traços = {
+    const oQueDiz = {
       coragem: "você já sabe o que vai fazer quando o medo chegar. Só ainda não sabe que sabe.",
-      ambicao: "você quer chegar longe, e não pede licença por isso. Está certo.",
+      ambicao: "você quer chegar longe e não pede licença por isso. Está certo.",
       astucia: "você guarda o que sabe até a hora de usar. Isso cansa, mas dá resultado.",
       sabedoria: "você pergunta até o fim, mesmo quando a resposta é desconfortável.",
-      engenho: "você tem um dom que ainda não entendeu por completo — e é por isso que ele funciona tão bem.",
+      engenho: "você tem um dom que ainda não entendeu por completo — e por isso ele funciona tão bem.",
       lealdade: "você aparece. Na maioria das vezes, isso é tudo o que alguém precisa.",
-      dedicacao: "você faz o que precisa ser feito, mesmo quando ninguém está olhando."
+      dedicacao: "você faz o que precisa ser feito mesmo quando ninguém está olhando."
     };
 
-    lines.push({
-      fala: "Estendi a mão e tive uma ideia sobre você. Não é sempre que isso acontece.",
-      libras: "MÃO DIREITA LEVANTADA, PALMA ABERTA, MOVIMENTO REPETIDO DE BAIXO PARA CIMA — sinal de pensamento que chega de repente",
-      nota: "Ele olha para a mão fechada por um instante antes de falar de novo."
+    linhas.push({
+      fala: "Curioso. Não é sempre que isso acontece.",
+      acao: "Ele para de repente, com uma caixa aberta na mão, e olha para você como se tivesse errado a conta."
     });
-    lines.push({
-      fala: `Aqui está: ${wand.wood.toLowerCase()}, ${wand.core.toLowerCase()}, ${wand.length}. O que me diz é que ${traços[wand.motive]}`,
-      libras: "INDICAR O OBJETO NA MÃO, DEPOIS APONTAR PARA O PRÓPRIO QUEIXO E DESLIZAR PARA O OUTRO — assinalando uma qualidade que pertence a quem ouve",
-      nota: `Ele estende a ${wand.name.toLowerCase()}. Você sente um leve calor subindo pela madeira.`
+    linhas.push({
+      fala: `Experimente esta. ${wand.wood}, ${wand.core.toLowerCase()}, ${wand.length}.`,
+      acao: `Ele empurra a caixa pelo balcão. É a ${wand.name.toLowerCase()}, embora ele ainda não tenha dito o nome.`
     });
-    lines.push({
-      fala: "Sua vez. Encoste a mão nela — se ela concordar, o seu cabelo vai levantar um pouco. É normal.",
-      libras: "MÃO ABERTA GIRANDO SOBRE O PRÓPRIO EIXO, MOVIMENTO DE ESPERA, EXPRESSÃO DE PACIÊNCIA",
-      nota: "Você segura a varinha. Ela não se debate — fica quente, e depois neutra. Aceitou."
+    linhas.push({
+      fala: "O que ela me diz é que " + oQueDiz[wand.motive],
+      acao: "Você segura a varinha. Um calor sobe pela madeira, chega à sua mão, e para. Não houve clarão — houve concordância."
+    });
+    linhas.push({
+      fala: "Ah. Sim. Eu devia ter sabido desde a fita métrica.",
+      acao: "Ele quase sorri, o que aparentemente é um evento raro nesta loja."
     });
   } else {
-    lines.push({
+    linhas.push({
       fala: "Você não quis que eu lesse nada. Tudo bem — nem toda varinha precisa de explicação.",
-      libras: "MÃO FECHADA SOBRE O PEITO, DEPOIS MÃO ABERTA PARA O OUTRO — sinal de respeito pela decisão alheia",
-      nota: "Ele escolhe a varinha pelo tato do fundo da caixa, de olhos no cliente e não no balcão."
+      acao: "Ele escolhe a varinha pelo tato do fundo da caixa, de olhos no cliente e não no balcão."
     });
-    lines.push({
+    linhas.push({
       fala: "Leve esta. Longe das minhas perguntas, ela vai responder só ao que você pedir.",
-      libras: "MÃOS SIMULANDO ENTREGA, CABEÇA LEVEMENTE INCLINADA PARA O LADO, OMBROS SOLTOS",
-      nota: "A varinha sai do balcão sem cerimônia. Ele já está atendendo a próxima pessoa."
+      acao: "A varinha sai do balcão sem cerimônia. Ele já está atendendo a próxima pessoa."
     });
   }
 
-  lines.push({
+  linhas.push({
     fala: "Sete galeões. Cuide dela — e ela vai cuidar de você.",
-    libras: "MÃO DIREITA COM DEDOS ESTENDIDOS, MOVIMENTO CIRCULAR — sinal de dinheiro; depois MÃO FECHADA APERTANDO SOBRE O PEITO",
-    nota: "Ele bate a tampa da caixa e volta ao trabalho, sem esperar resposta."
+    acao: "Ele bate a tampa da caixa e volta ao trabalho, sem esperar resposta."
   });
 
-  return lines;
-}
-
-/* ---------- 6. FALA EM LIBRAS ---------- */
-/* Cada fala carrega no próprio elemento os atributos que permitem
-   a leitura por leitor de tela e por ferramentas de tradução. */
-
-function renderFala(line) {
-  const div = document.createElement("div");
-  div.className = "fala";
-  // Estas duas linhas são o núcleo da acessibilidade em Libras:
-  // o texto fica no DOM, legível, e a descrição do sinal acompanha.
-  div.setAttribute("data-falas", line.fala);
-  div.setAttribute("data-libras", line.libras);
-  div.setAttribute("data-nota", line.nota);
-  div.innerHTML = `
-    <p class="fala__texto">${line.fala}</p>
-    <p class="fala__nota">${line.nota}</p>
-    <details class="fala__libras">
-      <summary>Ver sinal em Libras</summary>
-      <p>${line.libras}</p>
-    </details>`;
-  return div;
+  return linhas;
 }

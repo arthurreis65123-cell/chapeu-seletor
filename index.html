@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chapéu Seletor — Descubra sua Casa em Hogwarts</title>
-  <meta name="description" content="Responda 6 perguntas e descubra se você pertence à Grifinória, Sonserina, Corvinal ou Lufa-Lufa.">
+  <meta name="description" content="Responda 6 perguntas e descubra se você pertence à Grifinória, Sonserina, Corvinal ou Lufa-Lufa. Depois, a Cerimônia da Varinha com o Sr. Olivaras.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -117,35 +117,23 @@
         <p class="eyebrow">Olivaras · Beco Diagonal</p>
         <h2 class="title" style="font-size:clamp(1.5rem,5vw,2.2rem)">A Cerimônia da Varinha</h2>
         <p class="lede" style="margin-bottom:22px">
-          A varinha escolhe o bruxo, não o contrário. O olivaras vai fazer três perguntas —
-          e pode ser que ele decida que nenhuma varinha é sua hoje.
+          A varinha escolhe o bruxo, não o contrário. O Sr. Olivaras vai fazer três perguntas —
+          e pode ser que nenhuma varinha desta loja seja sua hoje.
         </p>
       </header>
 
       <div class="wand-steps" id="wand-steps" aria-hidden="true"></div>
 
-      <button class="libras-toggle" id="libras-toggle" aria-pressed="false">
-        <span class="libras-toggle__dot" aria-hidden="true"></span>
-        Legenda em Libras
-      </button>
-
-      <div class="libras-panel" id="libras-panel" hidden>
-        <div class="libras-panel__head">
-          <h3 class="libras-panel__title">Sinal em Libras</h3>
-        </div>
-        <p class="libras-panel__texto" id="libras-texto">—</p>
-      </div>
-
       <div class="dialog" role="region" aria-live="polite" aria-labelledby="dialog-name">
         <div class="dialog__who">
           <span class="dialog__avatar" aria-hidden="true">✦</span>
-          <span class="dialog__name" id="dialog-name">Olivaras</span>
+          <span class="dialog__name" id="dialog-name">Garrick Olivaras</span>
         </div>
-        <p class="dialog__texto" id="dialog-texto" data-falas="" data-libras="" data-nota="">
-          Você chega à loja. O velho está atrás do balcão, medindo uma caixa com fita métrica.
+        <p class="dialog__texto" id="dialog-texto">
+          A loja é estreita e comprida, e cheira a poeira, madeira velha e cera. Uma cadeira range sozinha num canto.
         </p>
         <p class="dialog__nota" id="dialog-nota">
-          Ele não olha para você — ainda. Mas sabe exatamente quantos passos você deu até aqui.
+          Você fecha a porta atrás de você.
         </p>
         <p class="dialog__cont" id="dialog-cont">Clique para continuar</p>
       </div>
@@ -203,6 +191,13 @@
 
   </main>
 
+  <div class="musica" id="musica" hidden>
+    <button class="musica-btn" id="musica-btn" type="button" aria-pressed="false">
+      <span class="musica-btn__icone" id="musica-icone" aria-hidden="true">▶</span>
+      <span id="musica-rotulo">Tocar música</span>
+    </button>
+  </div>
+
   <footer class="foot">
     <p>Mini projeto de fã · as quatro casas de Hogwarts · <span id="year"></span></p>
   </footer>
@@ -210,5 +205,6 @@
   <script src="varinha.js"></script>
   <script src="app.js"></script>
   <script src="cerimonia.js"></script>
+  <script src="musica.js"></script>
 </body>
 </html>

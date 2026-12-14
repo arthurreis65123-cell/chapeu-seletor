@@ -25,6 +25,7 @@
   min-height: 96px;
   margin-bottom: 18px;
 }
+.dialog:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 .dialog__who {
   display: flex;
@@ -80,70 +81,6 @@
   animation: pisca 1.6s ease-in-out infinite;
 }
 @keyframes pisca { 50% { opacity: .3 } }
-
-/* ---- painel de Libras ---- */
-.libras-panel {
-  background: rgba(14, 76, 146, .1);
-  border: 1px solid rgba(120, 170, 235, .3);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  margin-bottom: 18px;
-}
-.libras-panel[hidden] { display: none; }
-
-.libras-panel__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.libras-panel__title {
-  font-family: "Cinzel", serif;
-  font-size: .68rem;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: #9ec4f0;
-  margin: 0;
-}
-.libras-panel__texto {
-  margin: 0;
-  font-size: .9rem;
-  line-height: 1.6;
-  color: #dbe8fa;
-  letter-spacing: .04em;
-}
-
-/* ---- alternador do painel ---- */
-.libras-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 18px;
-  margin: 0 auto 18px;
-  cursor: pointer;
-  color: var(--ink-dim);
-  font-family: "Cinzel", serif;
-  font-size: .72rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  transition: border-color .2s, color .2s;
-}
-.libras-toggle:hover { border-color: #9ec4f0; color: #dbe8fa; }
-.libras-toggle__dot {
-  width: 9px; height: 9px;
-  border-radius: 50%;
-  background: var(--line);
-  transition: background .2s, box-shadow .2s;
-}
-.libras-toggle--on .libras-toggle__dot {
-  background: #79b0f0;
-  box-shadow: 0 0 10px #79b0f0;
-}
-.libras-toggle--on { border-color: #79b0f0; color: #dbe8fa; }
 
 /* ---- progresso da cerimônia ---- */
 .wand-steps {
@@ -268,11 +205,11 @@
 }
 .log-line:last-child { margin-bottom: 0; }
 .log-line__texto { margin: 0 0 4px; font-size: .93rem; }
-.log-line__libras {
+.log-line__acao {
   margin: 0;
   font-size: .78rem;
-  letter-spacing: .05em;
-  color: #9ec4f0;
+  font-style: italic;
+  color: var(--ink-dim);
   line-height: 1.5;
 }
 
@@ -281,48 +218,52 @@
   .dialog { padding: 17px 18px; }
   .dialog__texto { font-size: 1.02rem; }
   .wand-specs { grid-template-columns: 1fr; gap: 10px; }
-  .libras-toggle { width: 100%; justify-content: center; }
 }
 
 /* ---- foco visível em tudo que é clicável ---- */
-.libras-toggle:focus-visible,
-.dialog-log > summary:focus-visible,
-.fala__libras > summary:focus-visible {
+.dialog-log > summary:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
-/* ============ FALAS (módulo varinha.js) ============ */
-.fala {
-  border-left: 2px solid var(--line);
-  padding: 0 0 0 14px;
-  margin: 0 0 16px;
+/* ============ MÚSICA DE FUNDO ============ */
+.musica {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 5;
 }
-.fala__texto { margin: 0 0 5px; font-size: .95rem; line-height: 1.6; }
-.fala__nota {
-  margin: 0 0 7px;
-  font-size: .82rem;
-  font-style: italic;
-  color: var(--ink-dim);
-}
-.fala__libras > summary {
-  font-family: "Cinzel", serif;
-  font-size: .62rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: #9ec4f0;
+.musica[hidden] { display: none; }
+
+.musica-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(11, 13, 26, .88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 18px;
   cursor: pointer;
-  list-style: none;
+  color: var(--ink-dim);
+  font-family: "Cinzel", serif;
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: border-color .2s, color .2s, box-shadow .2s;
 }
-.fala__libras > summary::-webkit-details-marker { display: none; }
-.fala__libras > summary::before { content: "▸ "; }
-.fala__libras[open] > summary::before { content: "▾ "; }
-.fala__libras > p {
-  margin: 8px 0 0;
-  font-size: .8rem;
-  line-height: 1.55;
-  letter-spacing: .04em;
-  color: #dbe8fa;
+.musica-btn:hover { border-color: var(--gold); color: var(--ink); }
+.musica-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.musica-btn--on {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 22px rgba(227, 178, 60, .25);
+}
+.musica-btn__icone { font-size: .68rem; line-height: 1; }
+
+@media (max-width: 560px) {
+  .musica { right: 12px; bottom: 12px; }
+  .musica-btn { padding: 9px 14px; font-size: .64rem; }
 }
 
 /* leitor de tela: texto disponível sem alterar o visual */
