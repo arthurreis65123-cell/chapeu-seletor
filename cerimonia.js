@@ -39,6 +39,11 @@ function showWandScreen() {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
   wel("screen-wand").classList.add("screen--active");
   wel("screen-wand").scrollIntoView({ block: "start", behavior: "smooth" });
+
+  // Avisa a música que a loja abriu, se o musica.js estiver presente.
+  if (typeof window.aoEntrarNaCerimonia === "function") {
+    window.aoEntrarNaCerimonia();
+  }
 }
 
 /* ---------- 2. DIÁLOGO ---------- */
@@ -179,6 +184,10 @@ function deliverWand() {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
   scr.classList.add("screen--active");
   scr.scrollIntoView({ block: "start", behavior: "smooth" });
+
+  if (typeof window.aoEntrarNaCerimonia === "function") {
+    window.aoEntrarNaCerimonia();
+  }
 }
 
 /* ---------- 5. MARCOS DE PROGRESSO ---------- */
@@ -210,10 +219,23 @@ function restartFromHat() {
   wel("screen-start").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
+/* Descobre a casa escolhida pelo Chapéu. O tally() vem do app.js,
+   mas este arquivo não depende de goToWand nem de nada exclusivo de
+   lá: se o Chapéu não estiver disponível por algum motivo, cai numa
+   casa padrão em vez de quebrar o clique. */
+function casaDoChapeu() {
+  if (typeof tally === "function") {
+    try {
+      return tally().ranked[0].id;
+    } catch (e) { /* segue para o padrão */ }
+  }
+  return "gryffindor";
+}
+
 /* ---------- 7. INICIALIZAÇÃO ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
-  wel("btn-wand").addEventListener("click", goToWand);
+  wel("btn-wand").addEventListener("click", () => openWandCeremony(casaDoChapeu()));
   wel("wand-back").addEventListener("click", wandBack);
   wel("btn-wand-again").addEventListener("click", wandAgain);
   wel("btn-restart-all").addEventListener("click", restartFromHat);
