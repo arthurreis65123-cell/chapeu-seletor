@@ -152,7 +152,9 @@ const el = (id) => document.getElementById(id);
 const screens = {
   start:  el("screen-start"),
   quiz:   el("screen-quiz"),
-  result: el("screen-result")
+  result: el("screen-result"),
+  wand:       el("screen-wand"),
+  wandResult: el("screen-wand-result")
 };
 
 /* ---------- 5. NAVEGAÇÃO ENTRE TELAS ---------- */
@@ -271,7 +273,16 @@ function finish() {
   screens.result.style.color = h.hex;
 
   el("result-eyebrow").textContent = "O chapéu pensou muito…";
-  el("result-crest").setAttribute("data-glyph", h.glyph);
+
+  // Brasão da casa escolhida, se o arquivo existir no repositório.
+  const brasao = el("result-brasao");
+  if (brasao) {
+    brasao.hidden = false;
+    brasao.alt = `Brasão da ${h.name}`;
+    brasao.src = `casa-${winnerId}.png`;
+    brasao.onerror = () => { brasao.hidden = true; };
+  }
+
   el("result-house").textContent = h.name;
   el("result-tagline").textContent = h.tagline;
 
@@ -312,6 +323,13 @@ function finish() {
   });
 
   show("result");
+}
+
+/* ---------- 9b. A CERIMÔNIA DA VARINHA ---------- */
+
+/* A casa escolhida pelo Chapéu é passada para a cerimônia. */
+function currentHouse() {
+  return tally().ranked[0].id;
 }
 
 /* ---------- 10. AÇÕES DO RESULTADO ---------- */
